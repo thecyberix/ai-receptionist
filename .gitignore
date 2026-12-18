@@ -3,3 +3,4 @@
 .venv
 requests.jsonl
 .cursor-agent-store/
+__pycache__/

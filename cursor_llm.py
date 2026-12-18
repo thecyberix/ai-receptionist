@@ -68,7 +68,15 @@ def latest_user_text(chat_ctx: ChatContext) -> str:
     return ""
 
 
-def transcript_prompt(chat_ctx: ChatContext) -> str:
+RECEPTIONIST_RULES = (
+    "You are on a live phone call. Reply with spoken Bulgarian only. "
+    "No markdown, lists, or stage directions. After the caller confirms "
+    "the appointment details, call the save_request tool, then tell them "
+    "the clinic will contact them to confirm."
+)
+
+
+def transcript_prompt(chat_ctx: ChatContext, instructions: str = "") -> str:
     lines: list[str] = []
     for item in chat_ctx.items:
         item_type = getattr(item, "type", None)
@@ -85,7 +93,10 @@ def transcript_prompt(chat_ctx: ChatContext) -> str:
             lines.append(f"Tool result: {output}")
     latest = latest_user_text(chat_ctx)
     history = "\n".join(lines) if lines else "(no prior turns)"
+    clinic_block = f"{instructions.strip()}\n\n" if instructions.strip() else ""
     return (
+        f"{clinic_block}"
+        f"{RECEPTIONIST_RULES}\n\n"
         "Continue this phone call. Reply only as the receptionist, in Bulgarian, "
         "with the next spoken sentence or two. Do not mention tools, files, or that "
         "you are a Cursor agent.\n\n"
@@ -165,21 +176,12 @@ class CursorLLM(llm.LLM):
                 str(args.get("preferred_time", "")),
             )
 
-        system_prompt = (
-            f"{self._instructions}\n\n"
-            "You are on a live phone call. Reply with spoken Bulgarian only. "
-            "No markdown, lists, or stage directions. After the caller confirms "
-            "the appointment details, call the save_request tool, then tell them "
-            "the clinic will contact them to confirm."
-        )
-
         self._client = await AsyncClient.launch_bridge(workspace=str(self._workspace))
         self._agent = await AsyncAgent.create(
             AgentOptions(
                 api_key=self._api_key,
                 model=self._model,
                 tools=[],
-                system_prompt=system_prompt,
                 local=LocalAgentOptions(
                     cwd=str(self._workspace),
                     store={"type": "jsonl", "root_dir": str(STORE_DIR.resolve())},
@@ -217,9 +219,7 @@ class CursorLLM(llm.LLM):
         from cursor_sdk import SDKAssistantMessage, TextBlock
 
         agent = await self._ensure_agent()
-        prompt = latest_user_text(chat_ctx) if self._turns_sent else transcript_prompt(chat_ctx)
-        if not prompt:
-            prompt = transcript_prompt(chat_ctx)
+        prompt = transcript_prompt(chat_ctx, self._instructions)
         run = await agent.send(prompt)
         self._turns_sent += 1
 
