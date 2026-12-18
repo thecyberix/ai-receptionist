@@ -181,7 +181,6 @@ class CursorLLM(llm.LLM):
             AgentOptions(
                 api_key=self._api_key,
                 model=self._model,
-                tools=[],
                 local=LocalAgentOptions(
                     cwd=str(self._workspace),
                     store={"type": "jsonl", "root_dir": str(STORE_DIR.resolve())},
