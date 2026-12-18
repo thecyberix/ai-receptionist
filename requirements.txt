@@ -1,0 +1,4 @@
+livekit-agents[elevenlabs]~=1.8
+livekit-plugins-anthropic~=1.8
+python-dotenv
+cursor-sdk>=1.4.0

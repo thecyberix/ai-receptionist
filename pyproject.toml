@@ -1,0 +1,11 @@
+[project]
+name = "dentist-receptionist"
+version = "0.1.0"
+description = "Bulgarian dental receptionist voice agent (LiveKit Agents + ElevenLabs)"
+requires-python = ">=3.12"
+dependencies = [
+    "livekit-agents[elevenlabs]~=1.8",
+    "livekit-plugins-anthropic~=1.8",
+    "python-dotenv",
+    "cursor-sdk>=1.4.0",
+]
