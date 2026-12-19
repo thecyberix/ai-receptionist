@@ -8,4 +8,9 @@ dependencies = [
     "livekit-plugins-anthropic~=1.8",
     "python-dotenv",
     "cursor-sdk>=1.4.0",
+    "google-api-python-client",
+    "google-auth-httplib2",
+    "google-auth-oauthlib",
+    "tzdata",
+    "elevenlabs",
 ]

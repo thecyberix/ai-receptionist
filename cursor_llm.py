@@ -70,9 +70,8 @@ def latest_user_text(chat_ctx: ChatContext) -> str:
 
 RECEPTIONIST_RULES = (
     "You are on a live phone call. Reply with spoken Bulgarian only. "
-    "No markdown, lists, or stage directions. After the caller confirms "
-    "the appointment details, call the save_request tool, then tell them "
-    "the clinic will contact them to confirm."
+    "No markdown, lists, or stage directions. Follow the clinic instructions "
+    "for whether to book the appointment or only save a request."
 )
 
 
@@ -110,6 +109,7 @@ class CursorLLM(llm.LLM):
         self,
         *,
         clinic_id: str,
+        clinic: dict,
         instructions: str,
         requests_file: Path,
         api_key: str | None = None,
@@ -118,6 +118,7 @@ class CursorLLM(llm.LLM):
     ) -> None:
         super().__init__()
         self._clinic_id = clinic_id
+        self._clinic = clinic
         self._instructions = instructions
         self._requests_file = requests_file
         self._api_key = api_key if api_key is not None else os.getenv("CURSOR_API_KEY")
@@ -176,6 +177,30 @@ class CursorLLM(llm.LLM):
                 str(args.get("preferred_time", "")),
             )
 
+        def _slots(args: Mapping[str, Any], context: CustomToolContext) -> str:
+            from google_calendar import available_slots
+
+            return available_slots(
+                self._clinic,
+                str(args.get("date", "")),
+                str(args.get("service", "")),
+            )
+
+        def _book(args: Mapping[str, Any], context: CustomToolContext) -> str:
+            from google_calendar import book_appointment
+
+            return book_appointment(
+                self._clinic_id,
+                self._clinic,
+                self._requests_file,
+                str(args.get("patient_name", "")),
+                str(args.get("phone", "")),
+                str(args.get("reason", "")),
+                str(args.get("service", "")),
+                str(args.get("date", "")),
+                str(args.get("time", "")),
+            )
+
         self._client = await AsyncClient.launch_bridge(workspace=str(self._workspace))
         self._agent = await AsyncAgent.create(
             AgentOptions(
@@ -185,6 +210,48 @@ class CursorLLM(llm.LLM):
                     cwd=str(self._workspace),
                     store={"type": "jsonl", "root_dir": str(STORE_DIR.resolve())},
                     custom_tools={
+                        "available_slots": CustomTool(
+                            description=(
+                                "List free appointment start times. "
+                                "date must be YYYY-MM-DD. service must be a clinic service."
+                            ),
+                            input_schema={
+                                "type": "object",
+                                "properties": {
+                                    "date": {"type": "string"},
+                                    "service": {"type": "string"},
+                                },
+                                "required": ["date", "service"],
+                            },
+                            execute=_slots,
+                        ),
+                        "book_appointment": CustomTool(
+                            description=(
+                                "Book a confirmed appointment on the clinic calendar. "
+                                "Call this only after the caller confirmed the details. "
+                                "date must be YYYY-MM-DD and time must be HH:MM."
+                            ),
+                            input_schema={
+                                "type": "object",
+                                "properties": {
+                                    "patient_name": {"type": "string"},
+                                    "phone": {"type": "string"},
+                                    "reason": {"type": "string"},
+                                    "service": {"type": "string"},
+                                    "date": {"type": "string"},
+                                    "time": {"type": "string"},
+                                },
+                                "required": [
+                                    "patient_name",
+                                    "phone",
+                                    "reason",
+                                    "service",
+                                    "date",
+                                    "time",
+                                ],
+                            },
+                            execute=_book,
+                        ),
                         "save_request": CustomTool(
                             description=(
                                 "Save an appointment request or message for the clinic staff. "

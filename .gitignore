@@ -4,3 +4,8 @@
 requests.jsonl
 .cursor-agent-store/
 __pycache__/
+credentials.json
+.google-token.json
+token.json
+greetings/
+pronunciation_dictionary.json
