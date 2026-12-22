@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from bulgarian import FALLBACK_REPLY, is_bulgarian_speech
 from livekit.agents import APIConnectionError, llm
 from livekit.agents.llm import ChatChunk, ChatContext, ChoiceDelta
 from livekit.agents.types import (
@@ -69,7 +70,9 @@ def latest_user_text(chat_ctx: ChatContext) -> str:
 
 
 RECEPTIONIST_RULES = (
-    "You are on a live phone call. Reply with spoken Bulgarian only. "
+    "You are on a live phone call. Always reply in Bulgarian. This is a hard rule: "
+    "use Bulgarian even if the caller speaks another language. "
+    "Ask one question in each turn, then wait for the answer. "
     "No markdown, lists, or stage directions. Follow the clinic instructions "
     "for whether to book the appointment or only save a request."
 )
@@ -96,7 +99,7 @@ def transcript_prompt(chat_ctx: ChatContext, instructions: str = "") -> str:
     return (
         f"{clinic_block}"
         f"{RECEPTIONIST_RULES}\n\n"
-        "Continue this phone call. Reply only as the receptionist, in Bulgarian, "
+        "Continue this phone call. Reply only as the receptionist, always in Bulgarian, "
         "with the next spoken sentence or two. Do not mention tools, files, or that "
         "you are a Cursor agent.\n\n"
         f"Conversation so far:\n{history}\n\n"
@@ -201,6 +204,32 @@ class CursorLLM(llm.LLM):
                 str(args.get("time", "")),
             )
 
+        def _cancel(args: Mapping[str, Any], context: CustomToolContext) -> str:
+            from google_calendar import cancel_appointment
+
+            return cancel_appointment(
+                self._clinic_id,
+                self._clinic,
+                self._requests_file,
+                str(args.get("patient_name", "")),
+                str(args.get("phone", "")),
+                str(args.get("date", "")),
+                str(args.get("time", "")),
+            )
+
+        def _notify(args: Mapping[str, Any], context: CustomToolContext) -> str:
+            from dentist_email import CALLBACKS_FILE, send_callback_email
+
+            return send_callback_email(
+                self._clinic_id,
+                self._clinic,
+                CALLBACKS_FILE,
+                str(args.get("caller_name", "")),
+                str(args.get("phone", "")),
+                str(args.get("details", "")),
+                str(args.get("preferred_time", "")),
+            )
+
         self._client = await AsyncClient.launch_bridge(workspace=str(self._workspace))
         self._agent = await AsyncAgent.create(
             AgentOptions(
@@ -212,8 +241,12 @@ class CursorLLM(llm.LLM):
                     custom_tools={
                         "available_slots": CustomTool(
                             description=(
-                                "List free appointment start times. "
-                                "date must be YYYY-MM-DD. service must be a clinic service."
+                                "List live free appointment start times from Google Calendar. "
+                                "Checks opening hours and all existing calendar events, not only "
+                                "bookings made by this assistant. "
+                                "date must be YYYY-MM-DD. service must be a clinic service. "
+                                'If the caller is in pain, use service "преглед" and check dates '
+                                "from today forward."
                             ),
                             input_schema={
                                 "type": "object",
@@ -252,10 +285,32 @@ class CursorLLM(llm.LLM):
                             },
                             execute=_book,
                         ),
+                        "cancel_appointment": CustomTool(
+                            description=(
+                                "Remove an appointment from the clinic calendar when the caller "
+                                "asks to cancel it. Call this once the caller confirmed the "
+                                "name and day read back to them. date must be YYYY-MM-DD. "
+                                "time is optional: pass it only when the caller already said "
+                                "it or this tool asked which of several appointments to cancel."
+                            ),
+                            input_schema={
+                                "type": "object",
+                                "properties": {
+                                    "patient_name": {"type": "string"},
+                                    "phone": {"type": "string"},
+                                    "date": {"type": "string"},
+                                    "time": {"type": "string"},
+                                },
+                                "required": ["patient_name"],
+                            },
+                            execute=_cancel,
+                        ),
                         "save_request": CustomTool(
                             description=(
                                 "Save an appointment request or message for the clinic staff. "
-                                "Call this only after the caller confirmed the details."
+                                "Call this only after the caller confirmed the details. "
+                                "Do not use this alone for a cancellation the clinic still "
+                                "needs to act on; use notify_dentist so the dentist gets an email."
                             ),
                             input_schema={
                                 "type": "object",
@@ -273,6 +328,27 @@ class CursorLLM(llm.LLM):
                                 ],
                             },
                             execute=_save,
+                        ),
+                        "notify_dentist": CustomTool(
+                            description=(
+                                "Email the dentist with caller details for a callback. "
+                                "Use when the caller rejects the available options, the "
+                                "request cannot be handled in a way the caller accepts, or "
+                                "a cancellation could not be completed (including when "
+                                "Google Calendar is not connected). Collect name, callback "
+                                "phone and a short description first."
+                            ),
+                            input_schema={
+                                "type": "object",
+                                "properties": {
+                                    "caller_name": {"type": "string"},
+                                    "phone": {"type": "string"},
+                                    "details": {"type": "string"},
+                                    "preferred_time": {"type": "string"},
+                                },
+                                "required": ["caller_name", "phone", "details"],
+                            },
+                            execute=_notify,
                         )
                     },
                 ),
@@ -281,11 +357,10 @@ class CursorLLM(llm.LLM):
         )
         return self._agent
 
-    async def complete(self, chat_ctx: ChatContext) -> str:
+    async def _complete_prompt(self, prompt: str) -> str:
         from cursor_sdk import SDKAssistantMessage, TextBlock
 
         agent = await self._ensure_agent()
-        prompt = transcript_prompt(chat_ctx, self._instructions)
         run = await agent.send(prompt)
         self._turns_sent += 1
 
@@ -300,6 +375,24 @@ class CursorLLM(llm.LLM):
         if not text:
             text = (await run.text()).strip()
         return text
+
+    async def complete(self, chat_ctx: ChatContext) -> str:
+        text = await self._complete_prompt(transcript_prompt(chat_ctx, self._instructions))
+        if is_bulgarian_speech(text):
+            return text
+
+        logger.warning("receptionist reply was not Bulgarian; asking again")
+        retry = await self._complete_prompt(
+            "The previous receptionist reply was not used. "
+            "Reply again in Bulgarian only, in one or two short spoken sentences. "
+            "Do not use Russian, English, or any other language.\n\n"
+            f"Rejected reply:\n{text or '(empty)'}"
+        )
+        if is_bulgarian_speech(retry):
+            return retry
+
+        logger.warning("receptionist reply stayed outside Bulgarian; using the fallback")
+        return FALLBACK_REPLY
 
     async def aclose(self) -> None:
         if self._agent is not None:

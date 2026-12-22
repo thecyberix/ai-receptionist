@@ -12,27 +12,134 @@ A confirmed booking in this chat is written to the connected Google Calendar.
 from __future__ import annotations
 
 import asyncio
+import json
 import sys
 
-from livekit.agents.llm import ChatContext
+from livekit.agents.llm import ChatContext, FunctionCall, FunctionCallOutput
 
-from agent import CLINICS, build_llm
-from google_calendar import calendar_configured
+from agent import (
+    CLINICS,
+    REQUESTS_FILE,
+    Receptionist,
+    build_instructions,
+    build_llm,
+    llm_connect_options,
+)
+from cursor_llm import save_appointment_request
+from dentist_email import CALLBACKS_FILE, send_callback_email
+from google_calendar import (
+    available_slots as list_available_slots,
+    book_appointment as create_booking,
+    calendar_configured,
+    cancel_appointment as remove_booking,
+)
 
 CLINIC_ID = "dentist-1"
 
 
-async def reply_text(llm, chat_ctx: ChatContext) -> str:
+async def run_chat_tool(clinic_id: str, clinic: dict, name: str, arguments: str) -> str:
+    args = json.loads(arguments or "{}")
+    if name == "end_call":
+        return "The conversation is over. Say one short polite goodbye in Bulgarian, exactly once."
+    if name == "available_slots":
+        return await asyncio.to_thread(
+            list_available_slots,
+            clinic,
+            str(args.get("date", "")),
+            str(args.get("service", "")),
+        )
+    if name == "book_appointment":
+        return await asyncio.to_thread(
+            create_booking,
+            clinic_id,
+            clinic,
+            REQUESTS_FILE,
+            str(args.get("patient_name", "")),
+            str(args.get("phone", "")),
+            str(args.get("reason", "")),
+            str(args.get("service", "")),
+            str(args.get("date", "")),
+            str(args.get("time", "")),
+        )
+    if name == "cancel_appointment":
+        return await asyncio.to_thread(
+            remove_booking,
+            clinic_id,
+            clinic,
+            REQUESTS_FILE,
+            str(args.get("patient_name", "")),
+            str(args.get("phone", "")),
+            str(args.get("date", "")),
+            str(args.get("time", "")),
+        )
+    if name == "save_request":
+        return save_appointment_request(
+            clinic_id,
+            REQUESTS_FILE,
+            str(args.get("patient_name", "")),
+            str(args.get("phone", "")),
+            str(args.get("reason", "")),
+            str(args.get("preferred_time", "")),
+        )
+    if name == "notify_dentist":
+        return await asyncio.to_thread(
+            send_callback_email,
+            clinic_id,
+            clinic,
+            CALLBACKS_FILE,
+            str(args.get("caller_name", "")),
+            str(args.get("phone", "")),
+            str(args.get("details", "")),
+            str(args.get("preferred_time", "")),
+        )
+    return f"Unknown tool: {name}"
+
+
+async def reply_text(
+    llm, chat_ctx: ChatContext, clinic_id: str, clinic: dict, tools
+) -> tuple[str, bool]:
     complete = getattr(llm, "complete", None)
     if complete is not None:
-        return await complete(chat_ctx)
+        return await complete(chat_ctx), False
 
-    pieces: list[str] = []
-    async with llm.chat(chat_ctx=chat_ctx) as stream:
-        async for chunk in stream:
-            if chunk.delta and chunk.delta.content:
-                pieces.append(chunk.delta.content)
-    return "".join(pieces).strip()
+    ended = False
+    for _ in range(6):
+        pieces: list[str] = []
+        tool_calls = []
+        async with llm.chat(
+            chat_ctx=chat_ctx,
+            tools=tools,
+            conn_options=llm_connect_options(),
+        ) as stream:
+            async for chunk in stream:
+                if not chunk.delta:
+                    continue
+                if chunk.delta.content:
+                    pieces.append(chunk.delta.content)
+                tool_calls.extend(chunk.delta.tool_calls)
+        if not tool_calls:
+            return "".join(pieces).strip(), ended
+        for call in tool_calls:
+            if call.name == "end_call":
+                ended = True
+            chat_ctx.insert(
+                FunctionCall(call_id=call.call_id, name=call.name, arguments=call.arguments)
+            )
+            try:
+                output = await run_chat_tool(clinic_id, clinic, call.name, call.arguments)
+                is_error = False
+            except Exception as exc:
+                output = str(exc)
+                is_error = True
+            chat_ctx.insert(
+                FunctionCallOutput(
+                    call_id=call.call_id,
+                    name=call.name,
+                    output=output,
+                    is_error=is_error,
+                )
+            )
+    return "Извинете, моля повторете. С какво мога да ви помогна?", ended
 
 
 async def main() -> None:
@@ -43,7 +150,13 @@ async def main() -> None:
 
     clinic = CLINICS[CLINIC_ID]
     llm = build_llm(CLINIC_ID, clinic)
+    receptionist = Receptionist(CLINIC_ID, clinic, can_end_call=True)
+    tools = receptionist.tools
     chat_ctx = ChatContext()
+    chat_ctx.add_message(
+        role="system",
+        content=build_instructions(clinic, can_end_call=True),
+    )
     greeting = clinic["greeting"]
 
     print("Текстов разговор с рецепцията. Напишете изход, за да спрете.")
@@ -69,9 +182,11 @@ async def main() -> None:
 
             chat_ctx.add_message(role="user", content=text)
             print("Рецепция: ...", flush=True)
-            answer = await reply_text(llm, chat_ctx)
+            answer, ended = await reply_text(llm, chat_ctx, CLINIC_ID, clinic, tools)
             chat_ctx.add_message(role="assistant", content=answer)
             print(f"Рецепция: {answer}")
+            if ended:
+                break
     finally:
         await llm.aclose()
 

@@ -1,5 +1,6 @@
 livekit-agents[elevenlabs]~=1.8
 livekit-plugins-anthropic~=1.8
+livekit-plugins-openai~=1.8
 python-dotenv
 cursor-sdk>=1.4.0
 google-api-python-client

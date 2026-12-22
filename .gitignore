@@ -2,10 +2,12 @@
 .env.local
 .venv
 requests.jsonl
+callbacks.jsonl
 .cursor-agent-store/
 __pycache__/
 credentials.json
 .google-token.json
 token.json
 greetings/
+standard_messages/
 pronunciation_dictionary.json

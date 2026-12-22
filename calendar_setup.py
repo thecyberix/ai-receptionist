@@ -52,17 +52,17 @@ def check() -> None:
     creds = authorize()
     service = build("calendar", "v3", credentials=creds, cache_discovery=False)
     target = calendar_id()
-    # Confirms the signed-in account can see free/busy on the target calendar.
+    # Confirms the signed-in account can read events on the target calendar.
     # Does not print event titles or patient details.
     from datetime import datetime, timedelta, timezone
 
     now = datetime.now(timezone.utc)
-    service.freebusy().query(
-        body={
-            "timeMin": now.isoformat(),
-            "timeMax": (now + timedelta(days=1)).isoformat(),
-            "items": [{"id": target}],
-        }
+    service.events().list(
+        calendarId=target,
+        timeMin=now.isoformat(),
+        timeMax=(now + timedelta(days=1)).isoformat(),
+        singleEvents=True,
+        maxResults=1,
     ).execute()
     print(f"Google Calendar is connected. Bookings will use calendar: {target}")
 

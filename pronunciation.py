@@ -25,7 +25,11 @@ def _rules() -> list[dict[str, str]]:
 
 
 def _rules_hash() -> str:
-    payload = json.dumps(_rules(), ensure_ascii=False, sort_keys=True)
+    payload = json.dumps(
+        [{"word": rule["word"], "ipa": rule["ipa"]} for rule in _rules()],
+        ensure_ascii=False,
+        sort_keys=True,
+    )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
@@ -70,12 +74,25 @@ def _rule_payload() -> list[dict[str, str | bool]]:
     ]
 
 
+def _cli_message(result: subprocess.CompletedProcess[str]) -> str:
+    lines: list[str] = []
+    for text in (result.stderr, result.stdout):
+        for line in text.splitlines():
+            stripped = line.strip()
+            if stripped and not stripped.startswith("npm notice"):
+                lines.append(stripped)
+    if lines:
+        return "\n".join(lines)
+    return f"ElevenLabs CLI failed with exit code {result.returncode}"
+
+
 def _cli_json(args: list[str], body: dict | None = None) -> dict:
     npx = shutil.which("npx") or shutil.which("npx.cmd")
     if npx is None:
         raise RuntimeError("npx is required to update the pronunciation dictionary")
     env = os.environ.copy()
     env.pop("ELEVENLABS_API_KEY", None)
+    env["NPM_CONFIG_UPDATE_NOTIFIER"] = "false"
     command = [npx, "-y", "@elevenlabs/cli@latest", *args, "--format", "json"]
     result = subprocess.run(
         command,
@@ -88,8 +105,52 @@ def _cli_json(args: list[str], body: dict | None = None) -> dict:
         check=False,
     )
     if result.returncode != 0:
-        raise RuntimeError(result.stderr.strip() or result.stdout.strip())
+        raise RuntimeError(
+            "ElevenLabs CLI could not update the pronunciation dictionary. "
+            "Log in with `npx @elevenlabs/cli auth login`, then retry. "
+            f"Details: {_cli_message(result)}"
+        )
     return json.loads(result.stdout)
+
+
+def _rule_signature(rule: object) -> tuple[str, str, str, bool, bool]:
+    if isinstance(rule, dict):
+        item = rule
+    elif hasattr(rule, "model_dump"):
+        item = rule.model_dump()
+    else:
+        item = {
+            "string_to_replace": getattr(rule, "string_to_replace", ""),
+            "phoneme": getattr(rule, "phoneme", ""),
+            "alphabet": getattr(rule, "alphabet", ""),
+            "case_sensitive": getattr(rule, "case_sensitive", True),
+            "word_boundaries": getattr(rule, "word_boundaries", True),
+        }
+    return (
+        str(item.get("string_to_replace") or ""),
+        str(item.get("phoneme") or ""),
+        str(item.get("alphabet") or ""),
+        bool(item.get("case_sensitive", True)),
+        bool(item.get("word_boundaries", True)),
+    )
+
+
+def _rules_match(remote_rules: object) -> bool:
+    local = sorted(_rule_signature(rule) for rule in _rule_payload())
+    remote = sorted(_rule_signature(rule) for rule in (remote_rules or []))
+    return local == remote
+
+
+def _existing_dictionary(client):
+    cursor = None
+    while True:
+        page = client.pronunciation_dictionaries.list(cursor=cursor, page_size=100)
+        for item in page.pronunciation_dictionaries:
+            if item.name == DICTIONARY_NAME and item.archived_time_unix is None:
+                return client.pronunciation_dictionaries.get(item.id)
+        if not page.has_more or not page.next_cursor:
+            return None
+        cursor = page.next_cursor
 
 
 def ensure_pronunciation_dictionary() -> dict[str, str]:
@@ -107,6 +168,20 @@ def ensure_pronunciation_dictionary() -> dict[str, str]:
     from elevenlabs.core.api_error import ApiError
 
     client = ElevenLabs()
+    existing = None
+    if state is None:
+        existing = _existing_dictionary(client)
+    else:
+        existing = client.pronunciation_dictionaries.get(state["pronunciation_dictionary_id"])
+    if existing is not None and _rules_match(existing.rules):
+        logger.info("pronunciation dictionary reused")
+        return _save_state(existing.id, existing.latest_version_id)
+    if existing is not None:
+        state = {
+            "pronunciation_dictionary_id": existing.id,
+            "version_id": existing.latest_version_id,
+        }
+
     try:
         if state is not None:
             updated = client.pronunciation_dictionaries.rules.set(
@@ -156,7 +231,8 @@ def ensure_pronunciation_dictionary() -> dict[str, str]:
 def spoken_text(text: str) -> str:
     spoken = text
     for rule in sorted(_rules(), key=lambda item: len(item["word"]), reverse=True):
-        spoken = spoken.replace(rule["word"], f"/{rule['ipa']}/")
+        replacement = rule.get("spoken") or f"/{rule['ipa']}/"
+        spoken = spoken.replace(rule["word"], replacement)
     return spoken
 
 

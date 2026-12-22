@@ -4,18 +4,28 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import subprocess
 from pathlib import Path
 
-from pronunciation import ensure_pronunciation_dictionary
+from dotenv import load_dotenv
+
+from bulgarian import LANGUAGE_CODE
+from pronunciation import ensure_pronunciation_dictionary, spoken_text
 
 logger = logging.getLogger("receptionist")
 
 HERE = Path(__file__).parent
 GREETING_DIR = HERE / "greetings"
-GREETING_MODEL = "eleven_v3"
-RECORDING_METHOD = "continuous-v3-stress-v2"
+DEFAULT_TTS_MODEL = "eleven_v4_turbo"
+RECORDING_METHOD = "continuous-v3-stress-v3"
 TRAILING_SILENCE_SECONDS = 0.7
+
+
+def tts_model() -> str:
+    load_dotenv(HERE / ".env.local")
+    load_dotenv(HERE / ".env")
+    return os.getenv("ELEVENLABS_TTS_MODEL", DEFAULT_TTS_MODEL).strip() or DEFAULT_TTS_MODEL
 
 
 def greeting_paths(clinic_id: str) -> tuple[Path, Path]:
@@ -27,7 +37,7 @@ def _metadata(clinic: dict) -> dict[str, str]:
     return {
         "text": clinic["greeting"],
         "voice_id": clinic.get("voice_id", ""),
-        "model_id": GREETING_MODEL,
+        "model_id": tts_model(),
         "pronunciation_dictionary_id": dictionary["pronunciation_dictionary_id"],
         "pronunciation_version_id": dictionary["version_id"],
         "recording_method": RECORDING_METHOD,
@@ -39,9 +49,9 @@ def _synthesize(client, clinic: dict, dictionary: dict, text: str, path: Path) -
 
     audio = client.text_to_speech.convert(
         voice_id=clinic["voice_id"],
-        text=text,
-        model_id=GREETING_MODEL,
-        language_code="bg",
+        text=spoken_text(text),
+        model_id=tts_model(),
+        language_code=LANGUAGE_CODE,
         output_format="mp3_44100_128",
         pronunciation_dictionary_locators=[
             PronunciationDictionaryVersionLocator(
@@ -55,7 +65,7 @@ def _synthesize(client, clinic: dict, dictionary: dict, text: str, path: Path) -
             handle.write(chunk)
 
 
-def _govorite_pitches(client, path: Path, text: str) -> list[float]:
+def _govorite_stress(client, path: Path, text: str) -> tuple[float, bool]:
     import av
     import numpy as np
 
@@ -73,7 +83,7 @@ def _govorite_pitches(client, path: Path, text: str) -> list[float]:
             start = index
             break
     if start is None:
-        return [0.0, 0.0, 0.0]
+        return float("-inf"), False
 
     word = letters[start : start + len(target)]
     container = av.open(str(path))
@@ -92,21 +102,22 @@ def _govorite_pitches(client, path: Path, text: str) -> list[float]:
     if np.max(np.abs(samples)) > 2:
         samples = samples / 32768.0
 
-    pitches: list[float] = []
+    durations: list[float] = []
+    energies: list[float] = []
     for first, last in ((0, 2), (2, 4), (4, 6)):
-        segment = samples[int(word[first][1] * rate) : int(word[last - 1][2] * rate)]
-        frame = segment - segment.mean() if len(segment) else segment
-        pitch = 0.0
-        if len(frame) > 10 and np.max(np.abs(frame)) >= 0.01:
-            corr = np.correlate(frame, frame, mode="full")[len(frame) - 1 :]
-            min_lag = int(rate / 350)
-            max_lag = min(len(corr) - 1, int(rate / 80))
-            if max_lag > min_lag:
-                lag = int(np.argmax(corr[min_lag:max_lag])) + min_lag
-                if corr[lag] > 0.25 * corr[0]:
-                    pitch = rate / lag
-        pitches.append(pitch)
-    return pitches
+        start_s = word[first][1]
+        end_s = word[last - 1][2]
+        segment = samples[int(start_s * rate) : int(end_s * rate)]
+        durations.append(max(end_s - start_s, 0.0))
+        energies.append(float(np.sqrt(np.mean(segment**2))) if len(segment) else 0.0)
+
+    # говОрите: the second syllable should be the longest and the loudest.
+    duration_ok = durations[1] >= max(durations[0], durations[2])
+    energy_ok = energies[1] > max(energies[0], energies[2])
+    score = (durations[1] - max(durations[0], durations[2])) + (
+        energies[1] - max(energies[0], energies[2])
+    )
+    return score, duration_ok and energy_ok
 
 
 def _pad_trailing_silence(path: Path) -> None:
@@ -134,22 +145,25 @@ def _pad_trailing_silence(path: Path) -> None:
 def _synthesize_greeting(client, clinic: dict, dictionary: dict, path: Path) -> None:
     best_score = float("-inf")
     best_bytes: bytes | None = None
+    accepted = False
     text = clinic["greeting"]
     for _ in range(6):
         _synthesize(client, clinic, dictionary, text, path)
-        pitches = _govorite_pitches(client, path, text)
-        # говОрите: the second syllable should be the highest of the first three.
-        score = pitches[1] - max(pitches[0], pitches[2])
+        score, stress_ok = _govorite_stress(client, path, text)
         if score > best_score:
             best_score = score
             best_bytes = path.read_bytes()
-        if score >= 8:
+            accepted = stress_ok
+        if stress_ok:
+            accepted = True
+            best_bytes = path.read_bytes()
+            best_score = score
             break
-    if best_bytes is None:
-        raise RuntimeError("Could not record the greeting")
+    if best_bytes is None or not accepted:
+        raise RuntimeError("Could not record говОрите with the stress on the second syllable")
     path.write_bytes(best_bytes)
     _pad_trailing_silence(path)
-    logger.info("selected greeting take", extra={"stress_margin": round(best_score, 1)})
+    logger.info("selected greeting take", extra={"stress_margin": round(best_score, 3)})
 
 
 def cached_greeting_audio(clinic_id: str, clinic: dict) -> Path | None:

@@ -172,32 +172,61 @@ def calendar_service():
         return _service
 
 
+def _event_bounds(event: dict, tz: ZoneInfo) -> tuple[datetime, datetime] | None:
+    raw_start = event.get("start") or {}
+    raw_end = event.get("end") or {}
+    start_value = raw_start.get("dateTime")
+    end_value = raw_end.get("dateTime")
+    if start_value and end_value:
+        try:
+            return _aware(str(start_value), tz), _aware(str(end_value), tz)
+        except ValueError:
+            return None
+    start_date = raw_start.get("date")
+    end_date = raw_end.get("date")
+    if start_date and end_date:
+        try:
+            first = date.fromisoformat(str(start_date))
+            after_last = date.fromisoformat(str(end_date))
+        except ValueError:
+            return None
+        return (
+            datetime.combine(first, time.min, tzinfo=tz),
+            datetime.combine(after_last, time.min, tzinfo=tz),
+        )
+    return None
+
+
 def busy_intervals(clinic: dict, start: datetime, end: datetime) -> list[tuple[datetime, datetime]]:
     service = calendar_service()
     if service is None:
         raise RuntimeError("Google Calendar is not connected")
     cal_id = calendar_id(clinic)
+    tz = clinic_tz(clinic)
     with _lock:
         result = (
-            service.freebusy()
-            .query(
-                body={
-                    "timeMin": start.isoformat(),
-                    "timeMax": end.isoformat(),
-                    "timeZone": str(clinic_tz(clinic)),
-                    "items": [{"id": cal_id}],
-                }
+            service.events()
+            .list(
+                calendarId=cal_id,
+                timeMin=start.isoformat(),
+                timeMax=end.isoformat(),
+                timeZone=str(tz),
+                singleEvents=True,
+                orderBy="startTime",
+                maxResults=2500,
             )
             .execute()
         )
-    calendar = result.get("calendars", {}).get(cal_id, {})
-    errors = calendar.get("errors")
-    if errors:
-        raise RuntimeError(f"Calendar free/busy failed: {errors}")
-    tz = clinic_tz(clinic)
-    busy = []
-    for block in calendar.get("busy", []):
-        busy.append((_aware(block["start"], tz), _aware(block["end"], tz)))
+    busy: list[tuple[datetime, datetime]] = []
+    for event in result.get("items", []):
+        if event.get("status") == "cancelled":
+            continue
+        # Read events directly instead of using free/busy: Google's freebusy
+        # endpoint omits events marked "Free" (transparency=transparent), but
+        # the clinic still expects every event in its calendar to block slots.
+        bounds = _event_bounds(event, tz)
+        if bounds is not None:
+            busy.append(bounds)
     return busy
 
 
@@ -243,8 +272,9 @@ def available_slots(clinic: dict, day_text: str, service: str) -> str:
         )
 
     return (
-        f"Free start times on {day.isoformat()} for {service_name} ({minutes} min): "
-        f"{_format_times(starts)}. Offer at most three of these."
+        f"Live free start times from Google Calendar on {day.isoformat()} for "
+        f"{service_name} ({minutes} min): {_format_times(starts)}. "
+        "Offer at most three of these."
     )
 
 
@@ -370,4 +400,179 @@ def book_appointment(
         f"Booked on Google Calendar for {day.isoformat()} "
         f"{start.strftime('%H:%M')}-{end.strftime('%H:%M')} "
         f"({service_name}). Tell the caller this time is reserved."
+    )
+
+
+CANCEL_WINDOW_DAYS = 120
+
+
+def _event_start(event: dict, tz: ZoneInfo) -> datetime | None:
+    raw = event.get("start") or {}
+    value = raw.get("dateTime") or raw.get("date")
+    if not value:
+        return None
+    try:
+        return _aware(str(value), tz)
+    except ValueError:
+        return None
+
+
+def _matches_caller(event: dict, patient_name: str) -> bool:
+    needle = patient_name.strip().casefold()
+    if not needle:
+        return False
+    haystack = f"{event.get('summary') or ''} {event.get('description') or ''}".casefold()
+    if needle in haystack:
+        return True
+    words = [word for word in needle.split() if len(word) > 1]
+    return bool(words) and all(word in haystack for word in words)
+
+
+def _describe_event(event: dict, tz: ZoneInfo) -> str:
+    start = _event_start(event, tz)
+    summary = str(event.get("summary") or "appointment")
+    if start is None:
+        return summary
+    return f"{summary} on {start.date().isoformat()} at {start.strftime('%H:%M')}"
+
+
+def cancel_appointment(
+    clinic_id_value: str,
+    clinic: dict,
+    requests_file: Path,
+    patient_name: str,
+    phone: str = "",
+    day_text: str = "",
+    time_text: str = "",
+) -> str:
+    if not patient_name.strip():
+        return "Ask the caller for the name used for the appointment."
+
+    if not calendar_configured() or calendar_service() is None:
+        return (
+            "Google Calendar is not connected, so nothing can be removed from it. "
+            "Call notify_dentist with the caller's name, phone, the requested day and "
+            "time, and a description of the cancellation request, then tell the caller "
+            "the dentist or clinic staff will call back about the cancellation."
+        )
+
+    tz = clinic_tz(clinic)
+    now = datetime.now(tz)
+
+    day: date | None = None
+    clock: time | None = None
+    try:
+        if day_text.strip():
+            day = _parse_date(day_text)
+        if time_text.strip():
+            clock = _parse_clock(time_text)
+    except ValueError:
+        return "Use date as YYYY-MM-DD and time as HH:MM."
+
+    cal_service = calendar_service()
+    if cal_service is None:
+        return "Google Calendar is not connected, so nothing can be removed from it."
+
+    try:
+        with _lock:
+            result = (
+                cal_service.events()
+                .list(
+                    calendarId=calendar_id(clinic),
+                    timeMin=now.isoformat(),
+                    timeMax=(now + timedelta(days=CANCEL_WINDOW_DAYS)).isoformat(),
+                    singleEvents=True,
+                    orderBy="startTime",
+                    maxResults=250,
+                )
+                .execute()
+            )
+    except Exception:
+        logger.exception("calendar lookup for cancellation failed")
+        return (
+            "Could not read Google Calendar. Do not say the appointment is cancelled. "
+            "Call notify_dentist with the caller's name, phone and the requested day "
+            "and time, then tell the caller the clinic will call back about the "
+            "cancellation."
+        )
+
+    matches = [
+        event
+        for event in result.get("items", [])
+        if event.get("status") != "cancelled" and _matches_caller(event, patient_name)
+    ]
+
+    if day is not None:
+        on_day = []
+        for event in matches:
+            start = _event_start(event, tz)
+            if start is not None and start.date() == day:
+                on_day.append(event)
+        matches = on_day
+
+    if clock is not None:
+        at_time = []
+        for event in matches:
+            start = _event_start(event, tz)
+            if start is not None and start.strftime("%H:%M") == clock.strftime("%H:%M"):
+                at_time.append(event)
+        matches = at_time
+
+    if not matches:
+        searched = f" on {day.isoformat()}" if day else ""
+        return (
+            f"No upcoming appointment found for {patient_name}{searched}. "
+            "Ask the caller to check the name and day, then try again. "
+            "If it still cannot be found or the caller wants the clinic to cancel it, "
+            "call notify_dentist with their name, phone and the requested day and time, "
+            "and tell the caller the dentist or clinic staff will call back about the "
+            "cancellation."
+        )
+
+    if len(matches) > 1:
+        listed = "; ".join(_describe_event(event, tz) for event in matches[:5])
+        return (
+            f"More than one upcoming appointment matches {patient_name}: {listed}. "
+            "Ask the caller which day and time to cancel, then call "
+            "cancel_appointment again with date and time. Do not cancel anything yet."
+        )
+
+    event = matches[0]
+    event_id = str(event.get("id") or "")
+    start = _event_start(event, tz)
+    summary = str(event.get("summary") or patient_name)
+
+    try:
+        with _lock:
+            cal_service.events().delete(
+                calendarId=calendar_id(clinic), eventId=event_id
+            ).execute()
+    except Exception:
+        logger.exception("calendar cancellation failed")
+        return (
+            "Removing the appointment from Google Calendar failed. "
+            "Do not say it is cancelled. Call notify_dentist with the caller's name, "
+            "phone and the appointment day and time, then tell the caller the dentist "
+            "or clinic staff will call back about the cancellation."
+        )
+
+    _append_record(
+        requests_file,
+        {
+            "time": datetime.now(tz).isoformat(),
+            "clinic_id": clinic_id_value,
+            "name": patient_name,
+            "phone": phone,
+            "preferred_time": start.strftime("%Y-%m-%d %H:%M") if start else "",
+            "status": "cancelled",
+            "calendar_event_id": event_id,
+        },
+    )
+    logger.info("appointment cancelled", extra={"clinic_id": clinic_id_value})
+    when = (
+        f" on {start.date().isoformat()} at {start.strftime('%H:%M')}" if start else ""
+    )
+    return (
+        f"Removed {summary}{when} from Google Calendar. "
+        "Tell the caller the appointment is cancelled."
     )
