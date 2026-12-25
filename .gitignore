@@ -4,10 +4,14 @@
 requests.jsonl
 callbacks.jsonl
 .cursor-agent-store/
+node_modules/
 __pycache__/
 credentials.json
 .google-token.json
 token.json
 greetings/
 standard_messages/
+recordings/
 pronunciation_dictionary.json
+site/data/
+site/tools/.cache/

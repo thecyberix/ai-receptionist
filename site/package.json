@@ -1,0 +1,15 @@
+{
+  "name": "avela-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Marketing site for the Авела AI receptionist, with four prerecorded demo calls.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "test": "node --test server.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

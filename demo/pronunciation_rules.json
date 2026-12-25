@@ -1,0 +1,66 @@
+[
+  {
+    "word": "Говорите",
+    "ipa": "ɡoˈvɔritɛ",
+    "spoken": "ГовОрите",
+    "speech": "dictionary",
+    "note": "говОрите, you are speaking"
+  },
+  {
+    "word": "говорите",
+    "ipa": "ɡoˈvɔritɛ",
+    "spoken": "говОрите",
+    "speech": "dictionary",
+    "note": "говОрите, you are speaking"
+  },
+  {
+    "word": "Довиждане",
+    "ipa": "doˈviʒdanɛ",
+    "spoken": "ДовИждане",
+    "dictionary": false,
+    "note": "довИждане, goodbye"
+  },
+  {
+    "word": "довиждане",
+    "ipa": "doˈviʒdanɛ",
+    "spoken": "довИждане",
+    "dictionary": false,
+    "note": "довИждане, goodbye"
+  },
+  {
+    "word": "Кажете",
+    "ipa": "kaˈʒɛtɛ",
+    "spoken": "КажЕте",
+    "dictionary": false,
+    "note": "кажЕте, tell (polite)"
+  },
+  {
+    "word": "кажете",
+    "ipa": "kaˈʒɛtɛ",
+    "spoken": "кажЕте",
+    "dictionary": false,
+    "note": "кажЕте, direct imperative: кажЕте ми..."
+  },
+  {
+    "word": "кажете",
+    "pattern": "(?i:(\\b(?:да|ще|не)(?:\\s+(?:не|се|си|ми|ти|му|ѝ|ни|ви|им|го|я|ги|ме|те)){0,2}\\s+))кажете(?!\\w)",
+    "ipa": "ˈkaʒɛtɛ",
+    "spoken": "кАжете",
+    "dictionary": false,
+    "note": "кАжете after да: моля да ми кАжете..."
+  },
+  {
+    "word": "Казахте",
+    "ipa": "ˈkazaxtɛ",
+    "spoken": "КАзахте",
+    "dictionary": false,
+    "note": "кАзахте, past tense: кАзахте ми"
+  },
+  {
+    "word": "казахте",
+    "ipa": "ˈkazaxtɛ",
+    "spoken": "кАзахте",
+    "dictionary": false,
+    "note": "кАзахте, past tense: кАзахте ми"
+  }
+]
