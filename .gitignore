@@ -13,5 +13,6 @@ greetings/
 standard_messages/
 recordings/
 pronunciation_dictionary.json
-site/data/
 site/tools/.cache/
+avela/.state/
+unsent/

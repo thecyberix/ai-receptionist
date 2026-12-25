@@ -6,7 +6,6 @@
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const calls = Array.isArray(window.AVELA_DEMO_CALLS) ? window.AVELA_DEMO_CALLS : [];
-  const CONTACT_EMAIL = "hello@avela.bg";
 
   const esc = (value) =>
     String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -717,164 +716,6 @@
     });
   }
 
-  /* ------------------------------------------------------------------------
-     Contact form
-     ------------------------------------------------------------------------ */
-  function initContactForm() {
-    const form = $("#contact-form");
-    if (!form) return;
-    const submit = $("#contact-submit");
-    const label = $(".btn__label", submit);
-    const status = $("#form-status");
-    const fields = {
-      name: $("#name"),
-      business: $("#business"),
-      contact: $("#contact-detail"),
-      message: $("#message"),
-    };
-    const defaultLabel = label.textContent;
-
-    const emailLink = $("#contact-email-link");
-    if (emailLink) {
-      emailLink.href = `mailto:${CONTACT_EMAIL}`;
-      emailLink.textContent = CONTACT_EMAIL;
-    }
-
-    const setStatus = (message, type = "") => {
-      status.textContent = message;
-      status.className = `contact-form__status${message ? ` is-visible is-${type}` : ""}`;
-    };
-    const markInvalid = (field, invalid) => {
-      field.classList.toggle("is-invalid", invalid);
-      if (invalid) field.setAttribute("aria-invalid", "true");
-      else field.removeAttribute("aria-invalid");
-    };
-    Object.values(fields).forEach((field) => {
-      field.addEventListener("input", () => markInvalid(field, false));
-    });
-
-    const validate = () => {
-      let firstInvalid = null;
-      const required = [
-        [fields.name, "Моля, кажете как се казвате."],
-        [fields.business, "Моля, посочете вашия бизнес."],
-        [fields.contact, "Моля, оставете телефон или имейл за връзка."],
-      ];
-      required.forEach(([field, message]) => {
-        const empty = !field.value.trim();
-        markInvalid(field, empty);
-        if (empty && !firstInvalid) firstInvalid = { field, message };
-      });
-
-      const contactValue = fields.contact.value.trim();
-      const looksLikeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contactValue);
-      const digits = contactValue.replace(/\D/g, "");
-      if (!firstInvalid && contactValue && !looksLikeEmail && digits.length < 5) {
-        markInvalid(fields.contact, true);
-        firstInvalid = { field: fields.contact, message: "Моля, въведете валиден телефон или имейл." };
-      }
-      if (firstInvalid) {
-        setStatus(firstInvalid.message, "error");
-        firstInvalid.field.focus();
-        return null;
-      }
-      return {
-        name: fields.name.value.trim(),
-        business: fields.business.value.trim(),
-        contact: contactValue,
-        message: fields.message.value.trim(),
-      };
-    };
-
-    const buildMailto = (payload) => {
-      const subject = `Запитване за Авела — ${payload.business}`;
-      const body = [
-        `Име: ${payload.name}`,
-        `Бизнес: ${payload.business}`,
-        `Телефон или имейл: ${payload.contact}`,
-        "",
-        payload.message || "Искам да науча повече за Авела.",
-      ].join("\n");
-      return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    };
-
-    const openMailtoFallback = (payload, reason) => {
-      window.location.href = buildMailto(payload);
-      setStatus(
-        `${reason} Отворихме вашия имейл клиент с готово съобщение. Ако не се отвори, пишете ни на ${CONTACT_EMAIL}.`,
-        "info",
-      );
-    };
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (submit.disabled) return;
-      markInvalid(fields.name, false);
-      markInvalid(fields.business, false);
-      markInvalid(fields.contact, false);
-
-      // Honeypot: real people never fill this hidden field.
-      if (form.elements.website && form.elements.website.value.trim()) {
-        form.classList.add("is-sent");
-        submit.disabled = true;
-        label.textContent = "Запитването е изпратено ✓";
-        setStatus("Благодарим! Ще се свържем с вас до 1 работен ден.", "success");
-        return;
-      }
-
-      const payload = validate();
-      if (!payload) return;
-
-      if (window.location.protocol === "file:") {
-        openMailtoFallback(payload, "Тази страница е отворена като файл, затова формата не може да изпрати запитването директно.");
-        return;
-      }
-
-      const originalLabel = defaultLabel;
-      submit.disabled = true;
-      label.textContent = "Изпращаме…";
-      setStatus("", "");
-
-      const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 10000);
-      try {
-        const response = await fetch("/api/contact", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...payload, source: "website" }),
-          signal: controller.signal,
-        });
-        window.clearTimeout(timeout);
-        if (!response.ok) {
-          let code = "";
-          try {
-            const data = await response.json();
-            code = data && data.error ? String(data.error) : "";
-          } catch {
-            code = "";
-          }
-          throw new Error(code || `http_${response.status}`);
-        }
-        const data = await response.json().catch(() => ({}));
-        form.classList.add("is-sent");
-        label.textContent = "Запитването е изпратено ✓";
-        setStatus(
-          data.message || `Благодарим, ${payload.name.split(/\s+/)[0]}! Получихме запитването ви и ще се свържем с вас до 1 работен ден.`,
-          "success",
-        );
-      } catch (error) {
-        window.clearTimeout(timeout);
-        submit.disabled = false;
-        label.textContent = originalLabel;
-        const reason =
-          error && error.name === "AbortError"
-            ? "Връзката се забави твърде дълго."
-            : "Формата не можа да се изпрати директно.";
-        openMailtoFallback(payload, reason);
-      }
-    });
-  }
-
   function initMisc() {
     const year = $("#year");
     if (year) year.textContent = String(new Date().getFullYear());
@@ -887,7 +728,6 @@
     initStudio();
     initCalculator();
     initFaq();
-    initContactForm();
     initMisc();
   }
 

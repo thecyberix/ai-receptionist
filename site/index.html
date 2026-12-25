@@ -46,11 +46,11 @@
         <a href="#how" data-nav>Как работи</a>
         <a href="#calculator" data-nav>Изчислете</a>
         <a href="#faq" data-nav>Въпроси</a>
-        <a class="nav__mobile-cta" href="#contact">Заявете разговор <span aria-hidden="true">→</span></a>
+        <a class="nav__mobile-cta" href="tel:0880000000">Обадете се на Авела <span aria-hidden="true">→</span></a>
       </nav>
 
       <div class="header__actions">
-        <a class="btn btn--acid btn--small header__cta" href="#contact">Заявете разговор <span aria-hidden="true">→</span></a>
+        <a class="btn btn--acid btn--small header__cta" href="tel:0880000000">Обадете се <span aria-hidden="true">→</span></a>
         <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Отвори менюто" aria-expanded="false" aria-controls="primary-nav">
           <span></span><span></span>
         </button>
@@ -83,7 +83,7 @@
               </span>
               Чуйте демо обаждане
             </a>
-            <a class="btn btn--outline-light btn--large" href="#contact">Заявете разговор <span class="btn__arrow" aria-hidden="true">↗</span></a>
+            <a class="btn btn--outline-light btn--large" href="tel:0880000000">Обадете се на Авела <span class="btn__arrow" aria-hidden="true">↗</span></a>
           </div>
           <ul class="hero__proof reveal" style="--delay:.24s" aria-label="Основни предимства">
             <li><strong>24/7</strong><span>на линия</span></li>
@@ -691,46 +691,71 @@
         <div class="contact__copy reveal">
           <p class="eyebrow eyebrow--on-dark"><span class="eyebrow__num">07</span> Да поговорим</p>
           <h2 class="contact__title">Следващият клиент вече звъни.<br><span class="serif">Вдигнете.</span></h2>
-          <p class="contact__lead">Оставете няколко реда. Ще се свържем с вас, за да чуем как работи бизнесът ви и да ви покажем как Авела би се справила с обажданията му.</p>
+          <p class="contact__lead">Няма формуляр. Обадете се на нашата линия и говорете директно с Авела — тя ще отговори на въпросите ви и ще събере данните за проекта: контакти, име и тип на бизнеса, очакванията ви и удобно време за връщане на обаждането.</p>
           <ul class="contact__points">
-            <li><span aria-hidden="true">✓</span> Кратък разговор, без ангажимент</li>
-            <li><span aria-hidden="true">✓</span> Демо с вашия бизнес и вашите въпроси</li>
-            <li><span aria-hidden="true">✓</span> Ясна оферта, след като сте чули всичко</li>
+            <li><span aria-hidden="true">✓</span> Авела отговаря веднага, денонощно</li>
+            <li><span aria-hidden="true">✓</span> Оставяте контакти, бизнес, очаквания и удобно време за връщане на обаждането</li>
+            <li><span aria-hidden="true">✓</span> Екипът получава разговора по имейл и се свързва с вас</li>
           </ul>
           <div class="contact__direct">
-            <span>Предпочитате директно?</span>
+            <span>Предпочитате имейл?</span>
             <a href="mailto:hello@avela.bg" id="contact-email-link">hello@avela.bg</a>
           </div>
         </div>
 
-        <form class="contact-form reveal" id="contact-form" novalidate style="--delay:.08s">
-          <div class="field">
-            <label for="name">Как се казвате?</label>
-            <input id="name" name="name" type="text" autocomplete="name" required maxlength="120" placeholder="Мария Иванова">
+        <div class="call-panel reveal" style="--delay:.08s">
+          <div class="call-panel__glow" aria-hidden="true"></div>
+          <div class="call-panel__top">
+            <span class="call-panel__live"><i aria-hidden="true"></i> Линията е отворена 24/7</span>
+            <span class="call-panel__company">Авела Системс</span>
           </div>
-          <div class="field">
-            <label for="business">Вашият бизнес</label>
-            <input id="business" name="business" type="text" autocomplete="organization" required maxlength="160" placeholder="Дентален кабинет „Светла усмивка“">
+
+          <div class="call-panel__number-row">
+            <span class="call-panel__mark" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="36" height="36">
+                <rect width="36" height="36" rx="11" fill="currentColor"/>
+                <rect x="8" y="14" width="3.5" height="8" rx="1.75" fill="#10130e"/>
+                <rect x="14" y="9" width="3.5" height="18" rx="1.75" fill="#10130e"/>
+                <rect x="20" y="11.5" width="3.5" height="13" rx="1.75" fill="#10130e"/>
+                <rect x="26" y="15.5" width="3.5" height="5" rx="1.75" fill="#10130e"/>
+              </svg>
+            </span>
+            <div class="call-panel__number-copy">
+              <span class="call-panel__kicker">Обадете се на Авела</span>
+              <a class="call-panel__number" href="tel:0880000000">088 000 0000</a>
+            </div>
           </div>
-          <div class="field">
-            <label for="contact-detail">Телефон или имейл</label>
-            <input id="contact-detail" name="contact" type="text" autocomplete="tel" required maxlength="160" placeholder="0897 512 334 или maria@primer.bg">
-          </div>
-          <div class="field">
-            <label for="message">С какво да започнем? <span>(по избор)</span></label>
-            <textarea id="message" name="message" rows="3" maxlength="2000" placeholder="Например: имаме кабинет и губим обаждания в пиковите часове."></textarea>
-          </div>
-          <div class="hp" aria-hidden="true">
-            <label for="website">Website</label>
-            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
-          </div>
-          <button class="btn btn--acid btn--large btn--full" id="contact-submit" type="submit">
-            <span class="btn__label">Заявете безплатен разговор</span>
+
+          <ol class="call-panel__steps">
+            <li>
+              <span class="call-panel__step-num">01</span>
+              <div>
+                <strong>Наберете номера</strong>
+                <p>Авела вдига веднага — по всяко време.</p>
+              </div>
+            </li>
+            <li>
+              <span class="call-panel__step-num">02</span>
+              <div>
+                <strong>Разкажете за бизнеса си</strong>
+                <p>Тя отговаря на въпросите ви и събира всичко нужно за проекта.</p>
+              </div>
+            </li>
+            <li>
+              <span class="call-panel__step-num">03</span>
+              <div>
+                <strong>Екипът се свързва с вас</strong>
+                <p>Получаваме обаждането и транскрипцията по имейл.</p>
+              </div>
+            </li>
+          </ol>
+
+          <a class="btn btn--acid btn--large btn--full call-panel__cta" href="tel:0880000000">
+            <span>Обадете се сега</span>
             <span class="btn__arrow" aria-hidden="true">→</span>
-          </button>
-          <p class="contact-form__privacy">С изпращането се съгласявате да се свържем с вас относно запитването. Без спам и без препродаване на данни.</p>
-          <p class="contact-form__status" id="form-status" role="status" aria-live="polite"></p>
-        </form>
+          </a>
+          <p class="call-panel__note">Разговорът се записва в текстов формат и се изпраща на екипа ни. Без формуляри и без чакане.</p>
+        </div>
       </div>
     </section>
   </main>

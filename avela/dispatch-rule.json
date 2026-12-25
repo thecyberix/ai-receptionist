@@ -1,0 +1,10 @@
+{
+  "name": "Avela public line",
+  "trunk_ids": ["PUT_YOUR_INBOUND_TRUNK_ID_HERE"],
+  "rule": {
+    "dispatch_rule_callee": { "room_prefix": "avela-", "randomize": true }
+  },
+  "room_config": {
+    "agents": [{ "agent_name": "avela-line" }]
+  }
+}

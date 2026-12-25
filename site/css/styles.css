@@ -3018,116 +3018,167 @@ ol {
   border-color: var(--acid);
 }
 
-.contact-form {
+.call-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 32px;
+  gap: 22px;
+  overflow: hidden;
+  padding: 30px;
   border-radius: 30px;
-  background: var(--paper);
+  background: linear-gradient(155deg, #fffdf8 0%, #f1ebdf 100%);
   color: var(--ink);
   box-shadow: 0 44px 84px -32px rgba(0, 0, 0, 0.6);
 }
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.field label {
-  color: #4d4a42;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-}
-.field label span {
-  color: #777267;
-  font-weight: 500;
-}
-.field input,
-.field textarea {
-  width: 100%;
-  padding: 14px 15px;
-  border: 1px solid transparent;
-  border-radius: 13px;
-  background: #f1ecdf;
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.45;
-  outline: none;
-  transition:
-    border-color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.field input::placeholder,
-.field textarea::placeholder {
-  color: #817c71;
-}
-.field input:hover,
-.field textarea:hover {
-  background: #ede8db;
-}
-.field input:focus,
-.field textarea:focus {
-  border-color: var(--ink);
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(16, 19, 14, 0.08);
-}
-.field input.is-invalid,
-.field textarea.is-invalid {
-  border-color: #cf4227;
-  background: #fff5f1;
-}
-.field textarea {
-  min-height: 96px;
-  resize: vertical;
-}
-.hp {
+.call-panel__glow {
   position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+  top: -130px;
+  right: -110px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(217, 255, 82, 0.62), rgba(217, 255, 82, 0) 68%);
+  pointer-events: none;
 }
-.contact-form .btn--full {
-  margin-top: 4px;
+.call-panel__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
-.contact-form.is-sent .btn--full {
+.call-panel__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
   background: var(--ink);
   color: var(--on-dark);
-  box-shadow: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
-.contact-form__privacy {
+.call-panel__live i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--acid);
+  animation: pulse 2.2s ease-out infinite;
+}
+.call-panel__company {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.call-panel__number-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.call-panel__mark {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--acid);
+  box-shadow: 0 14px 24px -12px rgba(16, 19, 14, 0.45);
+}
+.call-panel__number-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.call-panel__kicker {
+  color: #5f5c53;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.call-panel__number {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.55vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+.call-panel__number:hover {
+  color: #0b6b57;
+}
+.call-panel__steps {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.call-panel__steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.call-panel__step-num {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.call-panel__steps strong {
+  display: block;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.call-panel__steps p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.call-panel__cta {
+  position: relative;
+  z-index: 1;
+}
+.call-panel__note {
+  position: relative;
+  z-index: 1;
   margin: 0;
   color: #716c62;
   font-size: 11.5px;
   line-height: 1.55;
   text-align: center;
-}
-.contact-form__status {
-  display: none;
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-.contact-form__status.is-visible {
-  display: block;
-}
-.contact-form__status.is-success {
-  background: #e3f4ec;
-  color: #146c4f;
-}
-.contact-form__status.is-error {
-  background: #fcece7;
-  color: #a13a24;
-}
-.contact-form__status.is-info {
-  background: #f7f0d3;
-  color: #584f2b;
 }
 
 /* ==========================================================================
@@ -3513,7 +3564,7 @@ ol {
   .contact__lead {
     max-width: 620px;
   }
-  .contact-form {
+  .call-panel {
     max-width: 660px;
   }
 
@@ -4055,17 +4106,30 @@ ol {
   .contact__direct a {
     font-size: 17px;
   }
-  .contact-form {
-    gap: 14px;
+  .call-panel {
+    gap: 18px;
     padding: 22px 18px;
     border-radius: 24px;
   }
-  .field input,
-  .field textarea {
-    padding: 13px 14px;
-    font-size: 16px;
+  .call-panel__number-row {
+    gap: 11px;
   }
-  .contact-form .btn--full {
+  .call-panel__mark {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+  }
+  .call-panel__mark svg {
+    width: 30px;
+    height: 30px;
+  }
+  .call-panel__number {
+    font-size: clamp(1.05rem, 5.9vw, 1.5rem);
+  }
+  .call-panel__steps li {
+    padding: 12px 0;
+  }
+  .call-panel__cta {
     padding: 17px 20px;
     font-size: 15px;
   }

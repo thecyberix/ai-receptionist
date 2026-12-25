@@ -27,20 +27,36 @@
       personas.json      demo dental / hotel / salon / restaurant
       .env.example       DEMO LiveKit project + a different ElevenLabs key/account
       server/            token server: invites, daily limits, concurrency guard
-    site/                public marketing website: four prerecorded demo calls
+    avela/               Avela Systems' own public phone line (sales and contact calls)
+      agent.py           phone agent: answers questions about Avela, collects setup details, ends the call
+      chat.py            terminal text chat (closes on goodbye; --email sends it after chat)
+      text.py            Bulgarian reply cleanup + goodbye detection
+      instructions.py    shared prompt + context read from site/index.html
+      greeting_cache.py  records the greeting once (greetings/) and replays it from cache
+      standard_messages.py caches short common replies (standard_messages/)
+      pronunciation.py   TTS: "Авела" -> "АвЕла" (avEla) and digits -> words with "и" (29 -> двадесет и девет)
+      call_limit.py      per-number daily limit (2 calls/day, SQLite in avela/.state/)
+      config.json        voice_id, greeting, time_limit, goodbye, limit_reached, facts
+      mailer.py          builds and sends the after-call email with caller number + transcript
+      dispatch-rule.json SIP dispatch rule template (agent_name: avela-line)
+      .env.example       separate LiveKit project + ElevenLabs + LLM + SMTP settings
+      README.md          line setup, email delivery and deployment notes
+    site/                public marketing website: four prerecorded demo calls, phone CTA
       index.html         landing page in Bulgarian (responsive, no CDN dependencies)
       assets/audio/      Ангел (dental), Георги (hotel), Милена (salon), Йоана (restaurant)
       assets/images/     persona portraits + square avatars (generated with Gemini)
-      server.mjs         zero-dependency static server + contact form API
+      server.mjs         zero-dependency static server + /api/health
       tools/             dialogue scripts, demo audio + persona image generators, brand assets
-      README.md          site setup, replacing recordings, contact form, deployment notes
+      README.md          site setup, replacing recordings, phone number placeholder, deployment notes
 
 Separation rules: different LiveKit projects, different ElevenLabs keys (ideally accounts),
-different agent names (`dentist-receptionist` vs `receptionist-demo`), different env files
-(`prod/.env.local` vs `demo/.env.local`, `demo/server/.env`).
+different agent names (`dentist-receptionist`, `receptionist-demo`, `avela-line`), different env files
+(`prod/.env.local`, `demo/.env.local`, `demo/server/.env`, `avela/.env.local`).
 Production never exposes a public token endpoint, and the demo has no production tools,
 calendar access, email, or stored personal data; its bookings, cancellations and staff
-relays live only in memory for the current call or chat.
+relays live only in memory for the current call or chat. The Avela line has only the
+`end_call` tool: it shares the facts in `avela/config.json` and the website, collects setup
+details, and emails the caller number and transcript to the team after the call.
 
 Run locally (from this folder):
 
@@ -60,12 +76,18 @@ Run locally (from this folder):
     npm test
     npm start
 
+    # Copy avela/.env.example to avela/.env.local, set voice_id in avela/config.json:
+    .\.venv\Scripts\python.exe avela\agent.py console  # Avela public line in your terminal
+    .\.venv\Scripts\python.exe avela\agent.py dev      # connect to the Avela line LiveKit project
+    .\.venv\Scripts\python.exe avela\chat.py           # Avela text chat (--email sends it after chat)
+
     cd site
     npm start            # website at http://localhost:4173
     npm test             # server tests (no install step needed)
 
 See `site/README.md` for the site structure, replacing the four prerecorded conversations,
-the contact form (JSONL + optional webhook) and the brand/contact placeholders to change.
+the phone number placeholder and deployment notes. See `avela/README.md` for the public
+Avela line: voice, LiveKit/SIP dispatch, LLM and after-call email settings.
 
 Optional conversation recording:
 
