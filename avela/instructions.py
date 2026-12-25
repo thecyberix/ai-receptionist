@@ -89,8 +89,8 @@ def build_instructions(config: dict, caller: str = "", *, can_end_call: bool = F
         website_block = (
             "\nInformation from our website (this is the current content of avela.systems; "
             "use it as context and answer from it whenever the caller asks about Avela, its "
-            "features, how it works, setup, demos, personas, industries or anything else "
-            "that is available there):\n"
+            "pricing and plans, features, how it works, setup, demos, personas, industries "
+            "or anything else that is available there):\n"
             f"{website}\n"
         )
     if caller:

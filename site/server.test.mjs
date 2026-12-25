@@ -51,9 +51,18 @@ test("site server", async (t) => {
     assert.match(home.headers.get("content-type"), /text\/html/);
     const html = await home.text();
     assert.match(html, /Нито едно/);
+    const contactStart = html.indexOf('id="contact"');
     assert.match(html, /href="tel:0/);
+    assert.equal(html.match(/href="tel:/g)?.length, 2);
+    assert.ok(html.indexOf('href="tel:') > contactStart, "tel links belong to the contact section");
+    assert.match(html, /class="btn btn--acid btn--small header__cta" href="#contact"/);
+    assert.match(html, /class="btn btn--acid" href="#contact"/);
     assert.doesNotMatch(html, /id="contact-form"/);
     assert.match(html, /Обадете се на Авела/);
+    assert.match(html, /id="pricing"/);
+    for (const text of ["Starter", "Standard", "Pro", "€49", "€89", "€149", "едномесечна такса"]) {
+      assert.ok(html.includes(text), `pricing includes ${text}`);
+    }
 
     const robots = await fetch(`${server.baseUrl}/robots.txt`);
     assert.equal(robots.status, 200);

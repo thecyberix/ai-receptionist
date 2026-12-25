@@ -22,85 +22,85 @@ window.AVELA_DEMO_CALLS = [
     "audio": "assets/audio/angel-dental.mp3",
     "portrait": "assets/images/personas/angel-dental.webp",
     "avatar": "assets/images/personas/angel-dental-avatar.webp",
-    "duration": 61.696,
+    "duration": 61.893,
     "transcript": [
       {
         "speaker": "assistant",
         "text": "Добър ден, дентален кабинет „Светла усмивка“. Говорите с автоматичен асистент Авела. С какво мога да ви помогна?",
         "start": 0.4,
-        "end": 7.358
+        "end": 7.555
       },
       {
         "speaker": "caller",
         "text": "Здравейте. От 2 дни ме боли зъб. Можете ли да ме приемете днес?",
-        "start": 7.718,
-        "end": 12.713
+        "start": 7.915,
+        "end": 12.909
       },
       {
         "speaker": "assistant",
         "text": "Разбира се. Ще проверя най-ранния свободен час. Може ли да кажете името си?",
-        "start": 13.073,
-        "end": 18.041
+        "start": 13.269,
+        "end": 18.238
       },
       {
         "speaker": "caller",
         "text": "Мария Иванова.",
-        "start": 18.401,
-        "end": 19.843
+        "start": 18.598,
+        "end": 20.04
       },
       {
         "speaker": "assistant",
         "text": "Благодаря, Мария. А телефон за връзка?",
-        "start": 20.203,
-        "end": 22.939
+        "start": 20.4,
+        "end": 23.136
       },
       {
         "speaker": "caller",
         "text": "0897 512 334.",
-        "start": 23.299,
-        "end": 28.715
+        "start": 23.496,
+        "end": 28.912
       },
       {
         "speaker": "assistant",
         "text": "Благодаря. Проверявам календара. Днес имам свободен час в 11:30. Удобно ли ви е?",
-        "start": 29.075,
-        "end": 35.392
+        "start": 29.272,
+        "end": 35.589
       },
       {
         "speaker": "caller",
         "text": "Да, чудесно.",
-        "start": 35.752,
-        "end": 37.227
+        "start": 35.949,
+        "end": 37.424
       },
       {
         "speaker": "assistant",
         "text": "Потвърждавам: Мария Иванова, преглед днес в 11:30, телефон 0897 512 334. Да запиша ли часа?",
-        "start": 37.587,
-        "end": 49.012
+        "start": 37.784,
+        "end": 49.209
       },
       {
         "speaker": "caller",
         "text": "Да, запишете го.",
-        "start": 49.372,
-        "end": 50.919
+        "start": 49.569,
+        "end": 51.116
       },
       {
         "speaker": "assistant",
         "text": "Готово, часът е записан. Има ли още нещо, с което мога да помогна?",
-        "start": 51.279,
-        "end": 55.665
+        "start": 51.476,
+        "end": 55.862
       },
       {
         "speaker": "caller",
         "text": "Не, благодаря. Довиждане.",
-        "start": 56.025,
-        "end": 58.385
+        "start": 56.222,
+        "end": 58.582
       },
       {
         "speaker": "assistant",
         "text": "Благодаря ви за обаждането. Приятен ден!",
-        "start": 58.745,
-        "end": 61.146
+        "start": 58.942,
+        "end": 61.343
       }
     ]
   },
@@ -125,97 +125,97 @@ window.AVELA_DEMO_CALLS = [
     "audio": "assets/audio/georgi-hotel.mp3",
     "portrait": "assets/images/personas/georgi-hotel.webp",
     "avatar": "assets/images/personas/georgi-hotel-avatar.webp",
-    "duration": 70.954,
+    "duration": 70.86,
     "transcript": [
       {
         "speaker": "assistant",
         "text": "Добър ден, хотел „Златна река“. Говорите с автоматичен асистент Авела. С какво мога да ви помогна?",
         "start": 0.4,
-        "end": 7.004
+        "end": 6.911
       },
       {
         "speaker": "caller",
         "text": "Здравейте, търся двойна стая за петък вечерта.",
-        "start": 7.364,
-        "end": 10.741
+        "start": 7.271,
+        "end": 10.648
       },
       {
         "speaker": "assistant",
         "text": "Разбира се. Може ли да кажете името си?",
-        "start": 11.101,
-        "end": 14.07
+        "start": 11.008,
+        "end": 13.976
       },
       {
         "speaker": "caller",
         "text": "Иван Петров.",
-        "start": 14.43,
-        "end": 15.414
+        "start": 14.336,
+        "end": 15.32
       },
       {
         "speaker": "assistant",
         "text": "Благодаря, господин Петров. За колко нощувки?",
-        "start": 15.774,
-        "end": 19.096
+        "start": 15.68,
+        "end": 19.002
       },
       {
         "speaker": "caller",
         "text": "За 1 нощувка. Има ли свободна стая?",
-        "start": 19.456,
-        "end": 22.217
+        "start": 19.362,
+        "end": 22.124
       },
       {
         "speaker": "assistant",
         "text": "Да, за петък има двойна стая. Цената е 130 евро на нощувка. Закуската е 18 евро, а интернетът и паркингът са безплатни.",
-        "start": 22.577,
-        "end": 32.643
+        "start": 22.484,
+        "end": 32.55
       },
       {
         "speaker": "caller",
         "text": "Чудесно. А можете ли да я запазите?",
-        "start": 33.003,
-        "end": 36.034
+        "start": 32.91,
+        "end": 35.94
       },
       {
         "speaker": "assistant",
         "text": "Разбира се. Телефон за връзка?",
-        "start": 36.394,
-        "end": 38.611
+        "start": 36.3,
+        "end": 38.517
       },
       {
         "speaker": "caller",
         "text": "0888 541 217.",
-        "start": 38.971,
-        "end": 44.223
+        "start": 38.877,
+        "end": 44.129
       },
       {
         "speaker": "assistant",
         "text": "Благодаря. Потвърждавам: Иван Петров, двойна стая за петък, 1 нощувка, телефон 0888 541 217. Да потвърдя ли резервацията?",
-        "start": 44.583,
-        "end": 58.283
+        "start": 44.489,
+        "end": 58.19
       },
       {
         "speaker": "caller",
         "text": "Да, потвърдете.",
-        "start": 58.643,
-        "end": 60.067
+        "start": 58.55,
+        "end": 59.973
       },
       {
         "speaker": "assistant",
         "text": "Резервацията е потвърдена. Има ли още нещо, с което мога да помогна?",
-        "start": 60.427,
-        "end": 64.955
+        "start": 60.333,
+        "end": 64.862
       },
       {
         "speaker": "caller",
         "text": "Не, благодаря. Довиждане.",
-        "start": 65.315,
-        "end": 67.511
+        "start": 65.222,
+        "end": 67.418
       },
       {
         "speaker": "assistant",
         "text": "Благодаря ви за обаждането. Приятен ден!",
-        "start": 67.871,
-        "end": 70.404
+        "start": 67.778,
+        "end": 70.31
       }
     ]
   },
@@ -224,7 +224,7 @@ window.AVELA_DEMO_CALLS = [
     "number": "03",
     "name": "Милена",
     "role": "Асистент в салон",
-    "industry": "Салони за красота",
+    "industry": "Салон за красота",
     "business": "Салон „Лавандула“",
     "theme": "salon",
     "assistantInitial": "М",
@@ -240,97 +240,97 @@ window.AVELA_DEMO_CALLS = [
     "audio": "assets/audio/milena-salon.mp3",
     "portrait": "assets/images/personas/milena-salon.webp",
     "avatar": "assets/images/personas/milena-salon-avatar.webp",
-    "duration": 78.804,
+    "duration": 78.873,
     "transcript": [
       {
         "speaker": "assistant",
         "text": "Добър ден, салон „Лавандула“. Говорите с автоматичен асистент Авела. С какво мога да ви помогна?",
         "start": 0.4,
-        "end": 6.74
+        "end": 6.808
       },
       {
         "speaker": "caller",
         "text": "Здравейте, искам да си запиша час за плитки в събота.",
-        "start": 7.1,
-        "end": 11.108
+        "start": 7.168,
+        "end": 11.177
       },
       {
         "speaker": "assistant",
         "text": "Разбира се. Плитките са фризьорска услуга, а цената започва от 30 евро. Може ли да кажете името си?",
-        "start": 11.468,
-        "end": 18.728
+        "start": 11.537,
+        "end": 18.796
       },
       {
         "speaker": "caller",
         "text": "Елена Димитрова.",
-        "start": 19.088,
-        "end": 20.34
+        "start": 19.156,
+        "end": 20.409
       },
       {
         "speaker": "assistant",
         "text": "Благодаря, Елена. За събота имам свободни часове в 10:00 и 11:00 сутринта. Кой ви е удобен?",
-        "start": 20.7,
-        "end": 27.523
+        "start": 20.769,
+        "end": 27.591
       },
       {
         "speaker": "caller",
         "text": "В 11:00.",
-        "start": 27.883,
-        "end": 28.98
+        "start": 27.951,
+        "end": 29.049
       },
       {
         "speaker": "assistant",
         "text": "Чудесно. А телефон за връзка?",
-        "start": 29.34,
-        "end": 31.888
+        "start": 29.409,
+        "end": 31.957
       },
       {
         "speaker": "caller",
         "text": "089 933 87 42.",
-        "start": 32.248,
-        "end": 38.387
+        "start": 32.317,
+        "end": 38.456
       },
       {
         "speaker": "assistant",
         "text": "Благодаря. Между другото, в събота имам свободен час и за маникюр в 12:00. Маникюрът е 25 евро. Искате ли да го добавя?",
-        "start": 38.747,
-        "end": 47.403
+        "start": 38.816,
+        "end": 47.471
       },
       {
         "speaker": "caller",
         "text": "О, да, чудесно. Запишете ме и за маникюр.",
-        "start": 47.763,
-        "end": 51.63
+        "start": 47.831,
+        "end": 51.699
       },
       {
         "speaker": "assistant",
         "text": "Потвърждавам: Елена Димитрова, плитки в 11:00 и маникюр в 12:00 в събота, телефон 089 933 87 42. Да запиша ли часовете?",
-        "start": 51.99,
-        "end": 65.354
+        "start": 52.059,
+        "end": 65.423
       },
       {
         "speaker": "caller",
         "text": "Да, запишете ги.",
-        "start": 65.714,
-        "end": 67.304
+        "start": 65.783,
+        "end": 67.372
       },
       {
         "speaker": "assistant",
         "text": "Готово, часовете са записани. Има ли още нещо, с което мога да помогна?",
-        "start": 67.664,
-        "end": 72.634
+        "start": 67.732,
+        "end": 72.703
       },
       {
         "speaker": "caller",
         "text": "Не, благодаря. Приятен ден!",
-        "start": 72.994,
-        "end": 75.369
+        "start": 73.063,
+        "end": 75.437
       },
       {
         "speaker": "assistant",
         "text": "Благодаря ви за обаждането. Приятен ден!",
-        "start": 75.729,
-        "end": 78.254
+        "start": 75.797,
+        "end": 78.323
       }
     ]
   },
@@ -355,97 +355,97 @@ window.AVELA_DEMO_CALLS = [
     "audio": "assets/audio/yoana-restaurant.mp3",
     "portrait": "assets/images/personas/yoana-restaurant.webp",
     "avatar": "assets/images/personas/yoana-restaurant-avatar.webp",
-    "duration": 77.561,
+    "duration": 77.666,
     "transcript": [
       {
         "speaker": "assistant",
         "text": "Добър ден, ресторант „Тихата градина“. Говорите с автоматичен асистент Авела. С какво мога да ви помогна?",
         "start": 0.4,
-        "end": 7.335
+        "end": 7.44
       },
       {
         "speaker": "caller",
         "text": "Здравейте, искам да резервирам маса за 4 души в събота около 19:30.",
-        "start": 7.695,
-        "end": 13.866
+        "start": 7.8,
+        "end": 13.971
       },
       {
         "speaker": "assistant",
         "text": "Разбира се. Може ли да кажете името си?",
-        "start": 14.226,
-        "end": 16.974
+        "start": 14.331,
+        "end": 17.079
       },
       {
         "speaker": "caller",
         "text": "Николай Стоянов.",
-        "start": 17.334,
-        "end": 18.597
+        "start": 17.439,
+        "end": 18.702
       },
       {
         "speaker": "assistant",
         "text": "Благодаря, господин Стоянов. За 19:30 има свободна маса. Предпочитате ли вътре или на терасата?",
-        "start": 18.957,
-        "end": 26.209
+        "start": 19.062,
+        "end": 26.314
       },
       {
         "speaker": "caller",
         "text": "На терасата, ако може. Ще бъдем с дете.",
-        "start": 26.569,
-        "end": 29.579
+        "start": 26.674,
+        "end": 29.684
       },
       {
         "speaker": "assistant",
         "text": "Разбира се, имаме тераса и детски кът. А телефон за връзка?",
-        "start": 29.939,
-        "end": 34.65
+        "start": 30.044,
+        "end": 34.755
       },
       {
         "speaker": "caller",
         "text": "0877 174 825.",
-        "start": 35.01,
-        "end": 40.447
+        "start": 35.115,
+        "end": 40.552
       },
       {
         "speaker": "assistant",
         "text": "Благодаря. Потвърждавам: Николай Стоянов, маса за 4 души на терасата, събота в 19:30. Да потвърдя ли резервацията?",
-        "start": 40.807,
-        "end": 49.735
+        "start": 40.912,
+        "end": 49.84
       },
       {
         "speaker": "caller",
         "text": "Да. И може ли да има торта за рожден ден?",
-        "start": 50.095,
-        "end": 53.694
+        "start": 50.2,
+        "end": 53.799
       },
       {
         "speaker": "assistant",
         "text": "Мога да предам заявката ви на екипа. Какъв надпис да бъде?",
-        "start": 54.054,
-        "end": 57.653
+        "start": 54.159,
+        "end": 57.758
       },
       {
         "speaker": "caller",
         "text": "Надписът да е „Честит рожден ден, Виктор“.",
-        "start": 58.013,
-        "end": 61.425
+        "start": 58.118,
+        "end": 61.53
       },
       {
         "speaker": "assistant",
         "text": "Ще предам заявката ви за торта с надпис „Честит рожден ден, Виктор“ на екипа. Резервацията е потвърдена. Има ли още нещо, с което мога да помогна?",
-        "start": 61.785,
-        "end": 71.627
+        "start": 61.89,
+        "end": 71.732
       },
       {
         "speaker": "caller",
         "text": "Не, благодаря. Довиждане.",
-        "start": 71.987,
-        "end": 74.141
+        "start": 72.092,
+        "end": 74.246
       },
       {
         "speaker": "assistant",
         "text": "Благодаря ви за обаждането. Приятен ден!",
-        "start": 74.501,
-        "end": 77.011
+        "start": 74.606,
+        "end": 77.116
       }
     ]
   }

@@ -18,10 +18,9 @@
   <link rel="preload" href="assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="css/styles.css">
-  <noscript><style>.reveal{opacity:1!important;transform:none!important}.call-card{opacity:1!important;animation:none!important}</style></noscript>
+  <link rel="stylesheet" href="css/styles.css?v=12">
   <script defer src="js/demo-data.js"></script>
-  <script defer src="js/main.js"></script>
+  <script defer src="js/main.js?v=3"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Към съдържанието</a>
@@ -41,16 +40,17 @@
 
       <nav class="nav" id="primary-nav" aria-label="Основна навигация">
         <a href="#demos" data-nav>Разговори</a>
-        <a href="#personas" data-nav>Персони</a>
+        <a href="#personas" data-nav>Гласове</a>
         <a href="#capabilities" data-nav>Възможности</a>
         <a href="#how" data-nav>Как работи</a>
-        <a href="#calculator" data-nav>Изчислете</a>
+        <a href="#calculator" data-nav>Калкулатор</a>
+        <a href="#pricing" data-nav>Цени</a>
         <a href="#faq" data-nav>Въпроси</a>
-        <a class="nav__mobile-cta" href="tel:0880000000">Обадете се на Авела <span aria-hidden="true">→</span></a>
+        <a class="nav__mobile-cta" href="#contact">Обадете се на Авела <span aria-hidden="true">→</span></a>
       </nav>
 
       <div class="header__actions">
-        <a class="btn btn--acid btn--small header__cta" href="tel:0880000000">Обадете се <span aria-hidden="true">→</span></a>
+        <a class="btn btn--acid btn--small header__cta" href="#contact">Обадете се <span aria-hidden="true">→</span></a>
         <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Отвори менюто" aria-expanded="false" aria-controls="primary-nav">
           <span></span><span></span>
         </button>
@@ -61,97 +61,43 @@
   <main id="main">
     <!-- ============================== HERO ============================== -->
     <section class="hero" id="top">
-      <div class="hero__glow" aria-hidden="true"></div>
-      <div class="hero__grid-lines" aria-hidden="true"></div>
-
       <div class="container hero__grid">
         <div class="hero__copy">
-          <p class="eyebrow eyebrow--on-dark hero__eyebrow reveal">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            AI рецепционист на български
-          </p>
-          <h1 class="hero__title reveal" style="--delay:.06s">
-            Нито едно<br>обаждане<br><span class="serif hero__accent">без отговор.</span>
-          </h1>
-          <p class="hero__lead reveal" style="--delay:.12s">
-            Авела приема обажданията на вашия бизнес денонощно, говори естествено на български и записва часове и резервации — дори когато екипът ви е зает.
-          </p>
-          <div class="hero__actions reveal" style="--delay:.18s">
-            <a class="btn btn--acid btn--large" href="#demos">
-              <span class="btn__play" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 2.2v11.6a.6.6 0 0 0 .93.5l8.9-5.8a.6.6 0 0 0 0-1L4.93 1.7A.6.6 0 0 0 4 2.2Z" fill="currentColor"/></svg>
-              </span>
-              Чуйте демо обаждане
+          <p class="eyebrow hero__eyebrow"><span class="pulse-dot"></span> AI рецепционист на български</p>
+          <h1 class="hero__title">Нито едно<br>обаждане<br><span class="serif">без отговор.</span></h1>
+          <p class="hero__lead">Авела отговаря на обажданията ви денонощно, записва часове и приема резервации, докато екипът ви се грижи за клиентите на място.</p>
+          <div class="hero__actions">
+            <a class="btn btn--acid" href="#contact">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l2 5-2.5 2.5a15 15 0 0 0 6 6L16 14l5 2v4q0 2-3 1A19 19 0 0 1 3 6Q2.7 3 4 3Z"/></svg>
+              Обадете се<span> на Авела</span>
             </a>
-            <a class="btn btn--outline-light btn--large" href="tel:0880000000">Обадете се на Авела <span class="btn__arrow" aria-hidden="true">↗</span></a>
+            <a class="btn btn--outline-light" href="#demos">Демо разговори <span aria-hidden="true">↓</span></a>
           </div>
-          <ul class="hero__proof reveal" style="--delay:.24s" aria-label="Основни предимства">
-            <li><strong>24/7</strong><span>на линия</span></li>
-            <li><strong>BG</strong><span>естествен български</span></li>
-            <li><strong>0</strong><span>пропуснати обаждания</span></li>
-          </ul>
         </div>
-
-        <div class="hero__visual reveal" style="--delay:.15s" aria-label="Пример за протичащ разговор">
-          <div class="call-card" id="hero-card" data-theme="dental">
-            <div class="call-card__top">
-              <span class="call-card__live"><i aria-hidden="true"></i> Демо обаждане</span>
-              <span class="call-card__timer" id="hero-timer">00:42</span>
+        <div class="preview" role="group" aria-label="Демо разговори">
+          <img id="preview-image" src="assets/images/personas/yoana-restaurant.webp" alt="" width="960" height="1200" fetchpriority="high">
+          <div class="preview__controls" hidden>
+            <div class="preview__switch">
+              <button type="button" id="preview-prev" aria-label="Предишен разговор">←</button>
+              <button type="button" id="preview-next" aria-label="Следващ разговор">→</button>
             </div>
-            <div class="call-card__caller">
-              <span class="call-card__avatar" id="hero-avatar"><img src="assets/images/personas/angel-dental-avatar.webp" alt="" width="120" height="120"></span>
-              <span class="call-card__who">
-                <small>Обаждане към</small>
-                <strong id="hero-business">Дентален кабинет „Светла усмивка“</strong>
-              </span>
+            <div class="preview__bottom">
+              <div aria-live="polite"><strong id="preview-name"></strong><span id="preview-role"></span></div>
+              <button type="button" id="preview-play" aria-label="Пусни разговора">
+                <span class="preview__icon" aria-hidden="true"></span>
+                <span id="preview-wave" aria-hidden="true"></span>
+                <span id="preview-time"></span>
+              </button>
             </div>
-            <div class="call-card__wave" id="hero-wave" aria-hidden="true"></div>
-            <div class="call-card__quote">
-              <span class="quote-mark" aria-hidden="true">“</span>
-              <p id="hero-quote">От 2 дни ме боли зъб. Можете ли да ме приемете днес?</p>
-            </div>
-            <div class="call-card__result">
-              <span class="result-check" aria-hidden="true">
-                <svg viewBox="0 0 20 20" width="16" height="16"><path d="M4.5 10.4l3.6 3.6 7.4-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </span>
-              <span class="call-card__result-text">
-                <small>Резултат</small>
-                <strong id="hero-result">Записан час — днес, 11:30</strong>
-              </span>
-              <span class="call-card__persona" id="hero-persona">Ангел</span>
-            </div>
-          </div>
-
-          <div class="float-pill float-pill--calendar" aria-hidden="true">
-            <span class="float-pill__icon">
-              <svg viewBox="0 0 20 20" width="16" height="16"><path d="M4 6.5h12M6.5 3.5v2M13.5 3.5v2M5 4.8h10a1.5 1.5 0 0 1 1.5 1.5v8.2A1.5 1.5 0 0 1 15 16H5a1.5 1.5 0 0 1-1.5-1.5V6.3A1.5 1.5 0 0 1 5 4.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7.5 11.6l1.8 1.8 3.4-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-            <span><small>Календарът е обновен</small><strong>11:30 · Преглед</strong></span>
-          </div>
-
-          <div class="float-pill float-pill--wave" aria-hidden="true">
-            <span class="float-pill__eq"><i></i><i></i><i></i><i></i><i></i></span>
-            <span><small>Говори български</small><strong>Ясно и естествено</strong></span>
-          </div>
-
-          <div class="hero__stamp" aria-hidden="true">
-            <svg viewBox="0 0 120 120" class="hero__stamp-ring">
-              <defs><path id="stamp-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
-              <text><textPath href="#stamp-circle" startOffset="0%">AI РЕЦЕПЦИОНИСТ · 24/7 · НА БЪЛГАРСКИ · </textPath></text>
-            </svg>
-            <span class="hero__stamp-core">
-              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6.6 3.8 9 8.1 7.4 9.9c.9 2 2.6 3.7 4.6 4.7l1.8-1.6 4.3 2.4-.5 3c-.2 1-.9 1.7-2 1.6C9.4 19.4 4.6 14.6 4 7.4c-.1-1 .6-1.8 1.6-2l1-.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-            </span>
           </div>
         </div>
       </div>
-
-      <div class="hero__ticker" aria-hidden="true">
-        <div class="ticker__track">
-          <span>Дентални кабинети</span><i>✦</i><span>Хотели</span><i>✦</i><span>Салони за красота</span><i>✦</i><span>Ресторанти</span><i>✦</i><span>Клиники</span><i>✦</i><span>Услуги</span><i>✦</i><span>Нито едно обаждане без отговор</span><i>✦</i>
-          <span>Дентални кабинети</span><i>✦</i><span>Хотели</span><i>✦</i><span>Салони за красота</span><i>✦</i><span>Ресторанти</span><i>✦</i><span>Клиники</span><i>✦</i><span>Услуги</span><i>✦</i><span>Нито едно обаждане без отговор</span><i>✦</i>
-        </div>
-      </div>
+      <ul class="container benefits">
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>На линия 24/7</li>
+        <li><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>Естествен български</li>
+        <li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg>Записване на часове</li>
+        <li><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Известия по имейл</li>
+      </ul>
     </section>
 
     <!-- ============================== DEMOS ============================== -->
@@ -162,7 +108,7 @@
             <p class="eyebrow"><span class="eyebrow__num">01</span> Чуйте разговорите</p>
             <h2 class="section__title">4 обаждания.<br><span class="serif">1 спокоен екип.</span></h2>
           </div>
-          <p class="section__lead">Натиснете ▷ и чуйте как Авела се справя в 4 различни бизнеса. Разговорите са примерни сценарии с измислени имена и бизнеси, записани предварително, за да чуете как би протекло 1 реално обаждане.</p>
+          <p class="section__lead">Изберете бизнес и чуйте как Авела води разговора. Записите са предварително подготвени, а имената и ситуациите са измислени.</p>
         </div>
 
         <div class="studio reveal" id="studio" data-theme="dental">
@@ -347,7 +293,7 @@
             <div class="persona-card__media">
               <img src="assets/images/personas/milena-salon.webp" alt="Милена — свежият AI рецепционист на салон „Лавандула“" width="960" height="1200" loading="lazy">
               <span class="persona-card__num">03</span>
-              <span class="persona-card__badge">Салони за красота</span>
+              <span class="persona-card__badge">Салон за красота</span>
               <span class="persona-card__wave" data-persona-wave="milena" aria-hidden="true"></span>
             </div>
             <div class="persona-card__body">
@@ -635,11 +581,76 @@
       </div>
     </section>
 
+    <!-- ============================== PRICING ============================== -->
+    <section class="section section--dark pricing" id="pricing">
+      <div class="container">
+        <div class="section__head section__head--dark reveal">
+          <div class="section__head-main">
+            <p class="eyebrow eyebrow--on-dark"><span class="eyebrow__num">06</span> Цени</p>
+            <h2 class="section__title">Три плана.<br><span class="serif">Ясен избор.</span></h2>
+          </div>
+          <p class="section__lead">Изберете според броя обаждания и функциите, които ви трябват. Плановете са месечни, а таксата за настройка е едномесечна такса при закупуването на пакета.</p>
+        </div>
+
+        <div class="pricing__grid">
+          <article class="plan reveal">
+            <div class="plan__head">
+              <h3 class="plan__name">Starter</h3>
+              <span class="plan__calls"><strong>100</strong> обаждания</span>
+            </div>
+            <p class="plan__price"><span>€49</span><small>/ месец</small></p>
+            <p class="plan__includes">Включва</p>
+            <ul class="plan__features">
+              <li>Отговаряне извън работно време, при пропуснато обаждане или заета линия</li>
+              <li>Съобщения и обобщения на обажданията</li>
+            </ul>
+            <a class="btn btn--outline-light btn--full plan__cta" href="#contact">Изберете Starter <span class="btn__arrow" aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="plan plan--featured reveal" style="--delay:.08s">
+            <div class="plan__head">
+              <h3 class="plan__name">Standard</h3>
+              <span class="plan__calls"><strong>300</strong> обаждания</span>
+            </div>
+            <p class="plan__price"><span>€89</span><small>/ месец</small></p>
+            <p class="plan__includes">Включва</p>
+            <ul class="plan__features">
+              <li>Всичко от Starter</li>
+              <li>Записване в календара</li>
+              <li>Персонализирани често задавани въпроси</li>
+            </ul>
+            <a class="btn btn--dark btn--full plan__cta" href="#contact">Изберете Standard <span class="btn__arrow" aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="plan reveal" style="--delay:.16s">
+            <div class="plan__head">
+              <h3 class="plan__name">Pro</h3>
+              <span class="plan__calls"><strong>800</strong> обаждания</span>
+            </div>
+            <p class="plan__price"><span>€149</span><small>/ месец</small></p>
+            <p class="plan__includes">Включва</p>
+            <ul class="plan__features">
+              <li>Всичко от Standard</li>
+              <li>Интеграции с вашите системи</li>
+              <li>Приоритетна поддръжка</li>
+            </ul>
+            <a class="btn btn--outline-light btn--full plan__cta" href="#contact">Изберете Pro <span class="btn__arrow" aria-hidden="true">→</span></a>
+          </article>
+        </div>
+
+        <p class="pricing__setup reveal">
+          <span>Такса за настройка:</span>
+          <strong>едномесечна такса</strong>
+          <span>при закупуването на пакета</span>
+        </p>
+      </div>
+    </section>
+
     <!-- ============================== FAQ ============================== -->
     <section class="section faq" id="faq">
       <div class="container faq__grid">
         <div class="faq__intro reveal">
-          <p class="eyebrow"><span class="eyebrow__num">06</span> Въпроси и отговори</p>
+          <p class="eyebrow"><span class="eyebrow__num">07</span> Въпроси и отговори</p>
           <h2 class="section__title">Имате въпроси?<br><span class="serif">Нормално е.</span></h2>
           <p class="faq__lead">Събрахме най-честите въпроси, които собствениците на бизнес задават, преди да чуят Авела на собствения си номер.</p>
           <a class="faq__callout" href="#contact">
@@ -689,7 +700,7 @@
       <div class="contact__watermark" aria-hidden="true">Авела</div>
       <div class="container contact__grid">
         <div class="contact__copy reveal">
-          <p class="eyebrow eyebrow--on-dark"><span class="eyebrow__num">07</span> Да поговорим</p>
+          <p class="eyebrow eyebrow--on-dark"><span class="eyebrow__num">08</span> Да поговорим</p>
           <h2 class="contact__title">Следващият клиент вече звъни.<br><span class="serif">Вдигнете.</span></h2>
           <p class="contact__lead">Няма формуляр. Обадете се на нашата линия и говорете директно с Авела — тя ще отговори на въпросите ви и ще събере данните за проекта: контакти, име и тип на бизнеса, очакванията ви и удобно време за връщане на обаждането.</p>
           <ul class="contact__points">
@@ -697,64 +708,66 @@
             <li><span aria-hidden="true">✓</span> Оставяте контакти, бизнес, очаквания и удобно време за връщане на обаждането</li>
             <li><span aria-hidden="true">✓</span> Екипът получава разговора по имейл и се свързва с вас</li>
           </ul>
-          <div class="contact__direct">
-            <span>Предпочитате имейл?</span>
-            <a href="mailto:hello@avela.bg" id="contact-email-link">hello@avela.bg</a>
-          </div>
         </div>
 
-        <div class="call-panel reveal" style="--delay:.08s">
-          <div class="call-panel__glow" aria-hidden="true"></div>
-          <div class="call-panel__top">
-            <span class="call-panel__live"><i aria-hidden="true"></i> Линията е отворена 24/7</span>
-            <span class="call-panel__company">Авела Системс</span>
-          </div>
-
-          <div class="call-panel__number-row">
-            <span class="call-panel__mark" aria-hidden="true">
-              <svg viewBox="0 0 36 36" width="36" height="36">
-                <rect width="36" height="36" rx="11" fill="currentColor"/>
-                <rect x="8" y="14" width="3.5" height="8" rx="1.75" fill="#10130e"/>
-                <rect x="14" y="9" width="3.5" height="18" rx="1.75" fill="#10130e"/>
-                <rect x="20" y="11.5" width="3.5" height="13" rx="1.75" fill="#10130e"/>
-                <rect x="26" y="15.5" width="3.5" height="5" rx="1.75" fill="#10130e"/>
-              </svg>
-            </span>
-            <div class="call-panel__number-copy">
-              <span class="call-panel__kicker">Обадете се на Авела</span>
-              <a class="call-panel__number" href="tel:0880000000">088 000 0000</a>
+        <div class="contact__side">
+          <div class="call-panel reveal" style="--delay:.08s">
+            <div class="call-panel__glow" aria-hidden="true"></div>
+            <div class="call-panel__top">
+              <span class="call-panel__live"><i aria-hidden="true"></i> Линията е отворена 24/7</span>
+              <span class="call-panel__company">Авела Системс</span>
             </div>
+
+            <div class="call-panel__number-row">
+              <span class="call-panel__mark" aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="36" height="36">
+                  <rect width="36" height="36" rx="11" fill="currentColor"/>
+                  <rect x="8" y="14" width="3.5" height="8" rx="1.75" fill="#10130e"/>
+                  <rect x="14" y="9" width="3.5" height="18" rx="1.75" fill="#10130e"/>
+                  <rect x="20" y="11.5" width="3.5" height="13" rx="1.75" fill="#10130e"/>
+                  <rect x="26" y="15.5" width="3.5" height="5" rx="1.75" fill="#10130e"/>
+                </svg>
+              </span>
+              <div class="call-panel__number-copy">
+                <span class="call-panel__kicker">Обадете се на Авела</span>
+                <a class="call-panel__number" href="tel:0880000000">088 000 0000</a>
+              </div>
+            </div>
+
+            <ol class="call-panel__steps">
+              <li>
+                <span class="call-panel__step-num">01</span>
+                <div>
+                  <strong>Наберете номера</strong>
+                  <p>Авела вдига веднага — по всяко време.</p>
+                </div>
+              </li>
+              <li>
+                <span class="call-panel__step-num">02</span>
+                <div>
+                  <strong>Разкажете за бизнеса си</strong>
+                  <p>Тя отговаря на въпросите ви и събира всичко нужно за проекта.</p>
+                </div>
+              </li>
+              <li>
+                <span class="call-panel__step-num">03</span>
+                <div>
+                  <strong>Екипът се свързва с вас</strong>
+                  <p>Получаваме обаждането и транскрипцията по имейл.</p>
+                </div>
+              </li>
+            </ol>
+
+            <a class="btn btn--acid btn--large btn--full call-panel__cta" href="tel:0880000000">
+              <span>Обадете се сега</span>
+              <span class="btn__arrow" aria-hidden="true">→</span>
+            </a>
+            <p class="call-panel__note">Разговорът се записва в текстов формат и се изпраща на екипа ни.<br>Без формуляри и без чакане.</p>
           </div>
-
-          <ol class="call-panel__steps">
-            <li>
-              <span class="call-panel__step-num">01</span>
-              <div>
-                <strong>Наберете номера</strong>
-                <p>Авела вдига веднага — по всяко време.</p>
-              </div>
-            </li>
-            <li>
-              <span class="call-panel__step-num">02</span>
-              <div>
-                <strong>Разкажете за бизнеса си</strong>
-                <p>Тя отговаря на въпросите ви и събира всичко нужно за проекта.</p>
-              </div>
-            </li>
-            <li>
-              <span class="call-panel__step-num">03</span>
-              <div>
-                <strong>Екипът се свързва с вас</strong>
-                <p>Получаваме обаждането и транскрипцията по имейл.</p>
-              </div>
-            </li>
-          </ol>
-
-          <a class="btn btn--acid btn--large btn--full call-panel__cta" href="tel:0880000000">
-            <span>Обадете се сега</span>
-            <span class="btn__arrow" aria-hidden="true">→</span>
-          </a>
-          <p class="call-panel__note">Разговорът се записва в текстов формат и се изпраща на екипа ни. Без формуляри и без чакане.</p>
+          <div class="contact__direct">
+            <span>Предпочитате имейл?</span>
+            <a href="mailto:reception@avela.systems" id="contact-email-link">reception@avela.systems</a>
+          </div>
         </div>
       </div>
     </section>
@@ -781,6 +794,7 @@
         <a href="#capabilities">Възможности</a>
         <a href="#how">Как работи</a>
         <a href="#calculator">Изчислете</a>
+        <a href="#pricing">Цени</a>
         <a href="#faq">Въпроси</a>
         <a href="#contact">Контакт</a>
       </nav>

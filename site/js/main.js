@@ -176,66 +176,6 @@
   }
 
   /* ------------------------------------------------------------------------
-     Hero call card: gentle rotation through the four demo scenarios
-     ------------------------------------------------------------------------ */
-  function initHero() {
-    const card = $("#hero-card");
-    const wave = $("#hero-wave");
-    if (!card || !wave) return;
-
-    populateBars(wave, waveHeights("hero-wave", 42, 14, 100));
-    window.setTimeout(() => card.classList.add("is-talking"), reduceMotion ? 0 : 700);
-
-    if (!calls.length) return;
-    const quote = $("#hero-quote");
-    const result = $("#hero-result");
-    const business = $("#hero-business");
-    const avatar = $("#hero-avatar");
-    const persona = $("#hero-persona");
-    const timer = $("#hero-timer");
-    const quoteBox = quote.closest(".call-card__quote");
-    const resultBox = result.closest(".call-card__result");
-
-    let index = 0;
-    let seconds = 42;
-    let switching = false;
-
-    const render = (call) => {
-      card.dataset.theme = call.theme;
-      quote.textContent = call.heroQuote;
-      result.textContent = call.result;
-      business.textContent = call.business;
-      setAvatar(avatar, call.avatar, call.assistantInitial);
-      persona.textContent = call.name;
-    };
-    render(calls[0]);
-
-    if (reduceMotion) return;
-
-    window.setInterval(() => {
-      if (document.hidden) return;
-      seconds += 1;
-      timer.textContent = fmtTime(seconds);
-    }, 1000);
-
-    window.setInterval(() => {
-      if (document.hidden || switching) return;
-      switching = true;
-      quoteBox.classList.add("is-switching");
-      resultBox.classList.add("is-switching");
-      window.setTimeout(() => {
-        index = (index + 1) % calls.length;
-        render(calls[index]);
-        seconds = 42;
-        timer.textContent = fmtTime(seconds);
-        quoteBox.classList.remove("is-switching");
-        resultBox.classList.remove("is-switching");
-        switching = false;
-      }, 300);
-    }, 7000);
-  }
-
-  /* ------------------------------------------------------------------------
      Demo studio: tabs, audio player, waveform, transcript
      ------------------------------------------------------------------------ */
   function initStudio() {
@@ -268,11 +208,22 @@
     if (!audio || !playBtn || !wave || !transcript || !stage) return;
 
     if (!calls.length) {
-      transcript.innerHTML = '<p class="stage__summary">Демо записите не са заредени. Презаредете страницата или ни пишете на hello@avela.bg.</p>';
+      transcript.innerHTML = '<p class="stage__summary">Демо записите не са заредени. Презаредете страницата или ни пишете на reception@avela.systems.</p>';
       return;
     }
 
     const byId = new Map(calls.map((call) => [call.id, call]));
+    // Both players control the same recording and transcript.
+    const previewPlay = $("#preview-play");
+    const previewTime = $("#preview-time");
+    let previewBars = [];
+    function switchPreview(step) {
+      const index = calls.indexOf(state.call);
+      loadCall(calls[(index + step + calls.length) % calls.length].id);
+    }
+    $("#preview-prev").addEventListener("click", () => switchPreview(-1));
+    $("#preview-next").addEventListener("click", () => switchPreview(1));
+    previewPlay.addEventListener("click", () => playBtn.click());
     const speeds = [1, 1.25, 1.5];
     const state = {
       call: null,
@@ -297,6 +248,9 @@
     function setVisualState() {
       playBtn.classList.toggle("is-playing", state.playing);
       playBtn.setAttribute("aria-label", state.playing ? "Пауза" : "Пусни разговора");
+      previewPlay.classList.toggle("is-playing", state.playing);
+      previewPlay.setAttribute("aria-label", playBtn.getAttribute("aria-label"));
+      if (state.error) previewTime.textContent = "Грешка";
       wave.parentElement.style.pointerEvents = "";
       if (state.error) {
         hintEl.textContent = HINTS.error;
@@ -353,6 +307,8 @@
       const total = duration() || 1;
       const time = Math.min(Math.max(0, audio.currentTime || 0), total);
       const progress = total ? time / total : 0;
+      if (!state.error) previewTime.textContent = fmtTime(total - time);
+      previewBars.forEach((bar, i) => bar.classList.toggle("is-played", i < progress * previewBars.length));
       const percent = Math.min(100, Math.max(0, progress * 100));
 
       if (!state.seeking || force) {
@@ -443,6 +399,11 @@
       state.activeLine = -1;
 
       studio.dataset.theme = call.theme;
+      $("#preview-image").src = call.portrait;
+      $("#preview-name").textContent = call.name;
+      $("#preview-role").textContent = call.role;
+      previewTime.textContent = fmtTime(call.duration);
+      previewBars = populateBars($("#preview-wave"), waveHeights(call.id, 42, 8, 100));
       stage.setAttribute("aria-labelledby", `tab-${call.id}`);
 
       setAvatar(els.avatar, call.avatar, call.assistantInitial);
@@ -496,6 +457,18 @@
       speedBtn.setAttribute("aria-label", `Скорост на възпроизвеждане: ${String(speed).replace(".", ",")} пъти`);
     }
 
+    async function playRecording() {
+      try {
+        await audio.play();
+      } catch (error) {
+        // Switching recordings or pausing during loading cancels the old play request.
+        if (error.name === "AbortError") return;
+        state.playing = false;
+        state.error = true;
+        setVisualState();
+      }
+    }
+
     /* Controls */
     playBtn.addEventListener("click", () => {
       if (state.error || !state.call) return;
@@ -508,14 +481,7 @@
         state.ended = false;
         setActiveLine(-1);
       }
-      const promise = audio.play();
-      if (promise && typeof promise.catch === "function") {
-        promise.catch(() => {
-          state.playing = false;
-          state.error = true;
-          setVisualState();
-        });
-      }
+      playRecording();
     });
 
     backBtn.addEventListener("click", () => {
@@ -561,14 +527,7 @@
       state.ended = false;
       if (Number.isFinite(audio.duration) && audio.duration > 0) audio.currentTime = Math.min(audio.duration, start + 0.02);
       setActiveLine(Number(line.dataset.index), true);
-      const promise = audio.play();
-      if (promise && typeof promise.catch === "function") {
-        promise.catch(() => {
-          state.playing = false;
-          state.error = true;
-          setVisualState();
-        });
-      }
+      playRecording();
     });
 
     tabs.forEach((tab, tabIndex) => {
@@ -628,9 +587,9 @@
       setVisualState();
     });
 
-    // Initialise with the first call (keeps the server-rendered fallback in sync).
-    const initial = calls.find((call) => call.id === tabs.find((tab) => tab.classList.contains("is-active"))?.dataset.call) || calls[0];
+    const initial = calls.find((call) => $("#preview-image").src.endsWith(call.portrait)) || calls[0];
     loadCall(initial.id);
+    $(".preview__controls").hidden = false;
     speedBtn.textContent = "1×";
     speedBtn.setAttribute("aria-label", "Скорост на възпроизвеждане: 1 път");
 
@@ -642,14 +601,7 @@
         loadCall(id);
         const demos = $("#demos");
         if (demos) demos.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-        const promise = audio.play();
-        if (promise && typeof promise.catch === "function") {
-          promise.catch(() => {
-            state.playing = false;
-            state.error = true;
-            setVisualState();
-          });
-        }
+        playRecording();
       });
     });
   }
@@ -724,7 +676,6 @@
   function init() {
     initHeader();
     initReveal();
-    initHero();
     initStudio();
     initCalculator();
     initFaq();
