@@ -60,7 +60,21 @@ test("site server", async (t) => {
     assert.doesNotMatch(html, /id="contact-form"/);
     assert.match(html, /Обадете се на Авела/);
     assert.match(html, /id="pricing"/);
-    for (const text of ["Starter", "Standard", "Pro", "€49", "€89", "€149", "едномесечна такса"]) {
+    for (const text of [
+      "Starter",
+      "Standard",
+      "Pro",
+      "Business",
+      "€49",
+      "€99",
+      "€199",
+      "€499",
+      "Неограничени",
+      "Интеграция с WhatsApp",
+      "Индивидуални функции спрямо вашите нужди",
+      "завършване на настройката",
+      "едномесечна такса",
+    ]) {
       assert.ok(html.includes(text), `pricing includes ${text}`);
     }
 

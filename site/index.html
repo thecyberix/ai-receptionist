@@ -18,7 +18,7 @@
   <link rel="preload" href="assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="css/styles.css?v=12">
+  <link rel="stylesheet" href="css/styles.css?v=15">
   <script defer src="js/demo-data.js"></script>
   <script defer src="js/main.js?v=3"></script>
 </head>
@@ -587,7 +587,7 @@
         <div class="section__head section__head--dark reveal">
           <div class="section__head-main">
             <p class="eyebrow eyebrow--on-dark"><span class="eyebrow__num">06</span> Цени</p>
-            <h2 class="section__title">Три плана.<br><span class="serif">Ясен избор.</span></h2>
+            <h2 class="section__title">Четири плана.<br><span class="serif">Ясен избор.</span></h2>
           </div>
           <p class="section__lead">Изберете според броя обаждания и функциите, които ви трябват. Плановете са месечни, а таксата за настройка е едномесечна такса при закупуването на пакета.</p>
         </div>
@@ -596,10 +596,12 @@
           <article class="plan reveal">
             <div class="plan__head">
               <h3 class="plan__name">Starter</h3>
-              <span class="plan__calls"><strong>100</strong> обаждания</span>
             </div>
             <p class="plan__price"><span>€49</span><small>/ месец</small></p>
-            <p class="plan__includes">Включва</p>
+            <div class="plan__includes">
+              <span>Включва</span>
+              <span class="plan__calls"><strong>100</strong> обаждания</span>
+            </div>
             <ul class="plan__features">
               <li>Отговаряне извън работно време, при пропуснато обаждане или заета линия</li>
               <li>Съобщения и обобщения на обажданията</li>
@@ -610,10 +612,12 @@
           <article class="plan plan--featured reveal" style="--delay:.08s">
             <div class="plan__head">
               <h3 class="plan__name">Standard</h3>
+            </div>
+            <p class="plan__price"><span>€99</span><small>/ месец</small></p>
+            <div class="plan__includes">
+              <span>Включва</span>
               <span class="plan__calls"><strong>300</strong> обаждания</span>
             </div>
-            <p class="plan__price"><span>€89</span><small>/ месец</small></p>
-            <p class="plan__includes">Включва</p>
             <ul class="plan__features">
               <li>Всичко от Starter</li>
               <li>Записване в календара</li>
@@ -625,24 +629,46 @@
           <article class="plan reveal" style="--delay:.16s">
             <div class="plan__head">
               <h3 class="plan__name">Pro</h3>
+            </div>
+            <p class="plan__price"><span>€199</span><small>/ месец</small></p>
+            <div class="plan__includes">
+              <span>Включва</span>
               <span class="plan__calls"><strong>800</strong> обаждания</span>
             </div>
-            <p class="plan__price"><span>€149</span><small>/ месец</small></p>
-            <p class="plan__includes">Включва</p>
             <ul class="plan__features">
               <li>Всичко от Standard</li>
-              <li>Интеграции с вашите системи</li>
-              <li>Приоритетна поддръжка</li>
+              <li>Интеграция с WhatsApp</li>
+              <li>Приоритетна обработка на обажданията и поддръжка</li>
             </ul>
             <a class="btn btn--outline-light btn--full plan__cta" href="#contact">Изберете Pro <span class="btn__arrow" aria-hidden="true">→</span></a>
           </article>
+
+          <article class="plan reveal" style="--delay:.24s">
+            <div class="plan__head">
+              <h3 class="plan__name">Business</h3>
+            </div>
+            <p class="plan__price"><span>€499</span><small>/ месец</small></p>
+            <div class="plan__includes">
+              <span>Включва</span>
+              <span class="plan__calls"><strong>Неограничени</strong></span>
+            </div>
+            <ul class="plan__features">
+              <li>Всичко от Pro</li>
+              <li>Интеграция с вашите системи</li>
+              <li>Индивидуални функции спрямо вашите нужди</li>
+            </ul>
+            <a class="btn btn--outline-light btn--full plan__cta" href="#contact">Изберете Business <span class="btn__arrow" aria-hidden="true">→</span></a>
+          </article>
         </div>
 
-        <p class="pricing__setup reveal">
-          <span>Такса за настройка:</span>
-          <strong>едномесечна такса</strong>
-          <span>при закупуването на пакета</span>
-        </p>
+        <div class="pricing__setup reveal">
+          <p>
+            <span>Такса за настройка:</span>
+            <strong>едномесечна такса</strong>
+            <span>при закупуването на пакета</span>
+          </p>
+          <p>Периодът на плана започва след завършване на настройката, която зависи от сложността.</p>
+        </div>
       </div>
     </section>
 
